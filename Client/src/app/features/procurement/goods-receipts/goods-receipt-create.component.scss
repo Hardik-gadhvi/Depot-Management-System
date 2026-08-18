@@ -1,0 +1,99 @@
+@use '../procurement-table.scss';
+
+.receive {
+  max-width: 1080px;
+}
+
+.receive__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-16);
+}
+
+.receive__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+}
+
+.receive__panel {
+  margin-bottom: var(--dms-space-4);
+}
+
+.receive__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.receive__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.receive__bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+}
+
+.receive__table {
+  border: 0;
+  border-radius: 0;
+}
+
+.line__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+// The entry column is the only interactive one, so it gets a fixed width and
+// sits right-aligned with the quantities it relates to.
+.receive__input-col {
+  width: 160px;
+  text-align: right;
+}
+
+.receive__qty {
+  width: 130px;
+
+  input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.receive__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+
+  margin-bottom: var(--dms-space-4);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  border: 1px solid var(--dms-warning-border);
+  border-radius: var(--dms-radius-md);
+
+  background-color: var(--dms-warning-bg);
+  color: var(--dms-warning);
+  font-size: var(--dms-text-sm);
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.receive__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dms-space-2);
+}

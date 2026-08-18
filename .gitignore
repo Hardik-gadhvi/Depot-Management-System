@@ -1,0 +1,23 @@
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+.vs/
+.vscode/
+.idea/
+*.user
+logs/
+.env
+*.pfx
+
+# appsettings.Development.json is intentionally NOT ignored — it contains only
+# localhost values and a clone needs it to run. Put anything genuinely secret in
+# user-secrets instead:
+#   dotnet user-secrets set "Jwt:Key" "<value>" --project API
+
+# Working notes and editor/agent tooling, kept out of the published repository.
+# HANDOFF.md is a development log rather than project documentation - the
+# decisions worth publishing live in README.md instead.
+HANDOFF.md
+.claude/

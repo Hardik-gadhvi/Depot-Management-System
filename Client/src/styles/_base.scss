@@ -1,0 +1,146 @@
+// =============================================================================
+// Base element styling. Reset plus the handful of global defaults that make
+// every screen consistent without a utility class.
+// =============================================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// The page background lives on <html>, not <body>.
+//
+// When <html> has no background of its own, the browser propagates <body>'s to
+// the viewport canvas — and in that propagated state Chrome will not settle a
+// transition on it, so a theme switch leaves the old colour painted. Owning the
+// background here avoids the propagation entirely.
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--dms-bg);
+}
+
+body {
+  height: 100%;
+  margin: 0;
+
+  color: var(--dms-text-primary);
+
+  font-family: var(--dms-font-sans);
+  font-size: var(--dms-text-md);
+  line-height: var(--dms-leading-normal);
+  letter-spacing: var(--dms-tracking-tight);
+
+  // Inter's optical sizing and contextual alternates; noticeably crisper at 13–14px.
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure {
+  margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--dms-weight-semibold);
+  line-height: var(--dms-leading-tight);
+  letter-spacing: var(--dms-tracking-tight);
+}
+
+a {
+  color: var(--dms-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--dms-primary-hover);
+    text-decoration: underline;
+  }
+}
+
+button {
+  font-family: inherit;
+}
+
+// Numbers must line up column-to-column wherever quantities are compared.
+// This is why the whole design system is built on Inter — it has real
+// tabular figures, so 1,204 and 998 occupy the same width per digit.
+.dms-numeric,
+td.dms-numeric,
+.dms-metric-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+// Document identifiers — PR-000123, GRN-20260812…
+.dms-doc-number {
+  font-family: var(--dms-font-mono);
+  font-size: var(--dms-text-sm);
+  letter-spacing: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Focus. Visible, consistent, and never removed — keyboard users navigate the
+// dense tables in this app more than mouse users do.
+// -----------------------------------------------------------------------------
+:focus-visible {
+  outline: 2px solid var(--dms-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--dms-radius-xs);
+}
+
+// -----------------------------------------------------------------------------
+// Scrollbars — thin and neutral so they do not compete with data.
+// -----------------------------------------------------------------------------
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dms-neutral-300) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--dms-border-strong);
+  border: 3px solid transparent;
+  border-radius: var(--dms-radius-pill);
+  background-clip: content-box;
+
+  &:hover {
+    background-color: var(--dms-neutral-400);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Accessibility
+// -----------------------------------------------------------------------------
+.dms-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Honour the OS preference globally rather than per-component. Animations are
+// reduced to an imperceptible duration instead of 0 so transitionend still fires.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,127 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Users</h1>
+      <p class="dms-page-subtitle">Accounts, the roles they hold and where those roles apply.</p>
+    </div>
+
+    <button mat-flat-button color="primary" routerLink="/admin/users/new">
+      <mat-icon>person_add</mat-icon>
+      Add user
+    </button>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Name or email" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Role</mat-label>
+      <mat-select [value]="roleFilter" (valueChange)="onRoleChange($event)">
+        <mat-option [value]="''">All roles</mat-option>
+        @for (role of roles(); track role.id) {
+          <mat-option [value]="role.id">{{ role.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="activeFilter" (valueChange)="onStatusChange($event)">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="active">Active</mat-option>
+        <mat-option value="inactive">Deactivated</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="8" [columns]="6" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load users" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="group"
+        title="No users found"
+        [message]="hasFilters() ? 'Nothing matches those filters.' : 'No accounts have been created yet.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('name')" [class.sort--active]="isSorted('name')">
+                Name <mat-icon>{{ sortIcon('name') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('email')" [class.sort--active]="isSorted('email')">
+                Email <mat-icon>{{ sortIcon('email') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">Roles</th>
+            <th scope="col">Status</th>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('created')" [class.sort--active]="isSorted('created')">
+                Created <mat-icon>{{ sortIcon('created') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col" class="dms-table__actions"><span class="dms-visually-hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of page().items; track user.id) {
+            <tr (click)="open(user)" tabindex="0" (keydown.enter)="open(user)">
+              <td class="user-name">{{ user.userName }}</td>
+              <td class="muted">{{ user.email }}</td>
+              <td>
+                @if (user.roles.length === 0) {
+                  <!-- The API refuses to create this state, but a database edited by
+                       hand can still produce it, and it is the reason the account
+                       cannot sign in — so it is named rather than left blank. -->
+                  <span class="no-role">
+                    <mat-icon>report_problem</mat-icon>
+                    No role — cannot sign in
+                  </span>
+                } @else {
+                  <span class="role-chips">
+                    @for (role of user.roles; track role) {
+                      <span class="role-chip">{{ role }}</span>
+                    }
+                  </span>
+                }
+              </td>
+              <td>
+                <app-status-badge
+                  [label]="user.isActive ? 'Active' : 'Deactivated'"
+                  [tone]="user.isActive ? 'success' : 'neutral'"
+                />
+              </td>
+              <td class="muted">{{ user.createdAt | date: 'd MMM y' }}</td>
+              <td class="dms-table__actions">
+                <mat-icon class="row-chevron">chevron_right</mat-icon>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

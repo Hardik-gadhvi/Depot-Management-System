@@ -1,0 +1,78 @@
+.create {
+  max-width: 900px;
+}
+
+.create__panel {
+  margin-bottom: var(--dms-space-4);
+}
+
+.create__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.create__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.create__panel-body {
+  padding: var(--dms-space-5) var(--dms-space-5) 0;
+}
+
+.create__depot {
+  max-width: 380px;
+}
+
+.create__lines {
+  padding: var(--dms-space-5) var(--dms-space-5) var(--dms-space-2);
+}
+
+.create__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+
+  @media (max-width: 700px) {
+    flex-wrap: wrap;
+  }
+}
+
+.create__part {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.create__qty {
+  flex: 0 0 140px;
+}
+
+// Nudged down to sit on the input's baseline rather than the label's.
+.create__remove {
+  margin-top: 8px;
+  flex-shrink: 0;
+  color: var(--dms-text-tertiary);
+
+  &:hover:not(:disabled) {
+    color: var(--dms-error);
+  }
+}
+
+.create__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-4);
+  flex-wrap: wrap;
+  padding-top: var(--dms-space-2);
+}
+
+.create__footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  margin-left: auto;
+}

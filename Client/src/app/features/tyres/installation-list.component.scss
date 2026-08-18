@@ -1,0 +1,169 @@
+.filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__search {
+  flex: 1 1 280px;
+  max-width: 360px;
+}
+
+.filters__select {
+  flex: 0 0 160px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+    &:hover {
+      background-color: var(--dms-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dms-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 48px;
+    border-bottom: 1px solid var(--dms-divider);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+}
+
+// The category sits under the number rather than in its own column: it is how
+// you tell two identical-looking tyres apart, not something anyone scans down.
+.category {
+  display: block;
+  margin-top: 2px;
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-2xs);
+}
+
+.fitted {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--dms-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fitted__position {
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-2xs);
+  letter-spacing: var(--dms-tracking-wide);
+}
+
+.warranty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+  white-space: nowrap;
+
+  .mat-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+  }
+}
+
+// Warning, not error: a tyre out of warranty is perfectly usable, it just has no
+// claim behind it. Colouring it red would push someone to take it off the road.
+.warranty--expired {
+  color: var(--dms-warning);
+}
+
+mat-paginator {
+  margin-top: var(--dms-space-3);
+  background: transparent;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+
+  &:hover { color: var(--dms-text-primary); }
+
+  .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    opacity: 0.4;
+  }
+}
+
+.sort--active {
+  color: var(--dms-primary);
+
+  .mat-icon { opacity: 1; }
+}
+
+.vehicle {
+  font-weight: var(--dms-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+// Subordinate to the tyre number it hangs off, so the column still scans as one
+// list of tyres rather than two interleaved ones.
+.replaced {
+  display: block;
+  margin-top: 2px;
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-2xs);
+}
+
+.on-road {
+  color: var(--dms-success);
+  font-size: var(--dms-text-xs);
+}

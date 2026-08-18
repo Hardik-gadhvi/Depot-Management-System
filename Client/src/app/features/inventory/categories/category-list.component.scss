@@ -1,0 +1,123 @@
+.tree {
+  list-style: none;
+  margin: 0;
+  padding: var(--dms-space-2) 0;
+}
+
+// -----------------------------------------------------------------------------
+// One category. Indentation carries the depth; the connecting rule on the left
+// keeps a deep branch readable without drawing a full tree of elbows, which at
+// this density reads as noise rather than structure.
+// -----------------------------------------------------------------------------
+.node {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+
+  min-height: 40px;
+  padding-right: var(--dms-space-4);
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+  }
+
+  &:hover .node__add {
+    opacity: 1;
+  }
+}
+
+.node__toggle {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--dms-text-tertiary);
+
+  .mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+// A leaf holds the same space so every name starts on the same line.
+.node__toggle--empty {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+}
+
+.node__name {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node__counts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--dms-space-3);
+  flex-shrink: 0;
+}
+
+// The count is the way through to the parts, so it is a control rather than a
+// label — underlined on hover only, so a column of them is not a wall of blue.
+.node__count {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--dms-border-strong);
+  background: none;
+  cursor: pointer;
+
+  color: var(--dms-text-secondary);
+  font: inherit;
+  font-size: var(--dms-text-xs);
+
+  &:hover {
+    color: var(--dms-primary);
+    border-bottom-style: solid;
+    border-bottom-color: currentColor;
+  }
+}
+
+.node__count--nil {
+  border-bottom: 0;
+  color: var(--dms-text-tertiary);
+  cursor: default;
+}
+
+.node__rollup {
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-2xs);
+  cursor: help;
+}
+
+// Revealed on hover rather than always shown: one per row, permanently visible,
+// would out-weigh the names the screen is actually about.
+.node__add {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--dms-duration-fast) var(--dms-ease);
+  color: var(--dms-text-tertiary);
+
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.tree-note {
+  max-width: 70ch;
+  margin-top: var(--dms-space-4);
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-xs);
+}

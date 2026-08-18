@@ -1,0 +1,78 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Roles</h1>
+      <p class="dms-page-subtitle">
+        What a role may do, and how much of the organisation it may do it to.
+      </p>
+    </div>
+
+    <button mat-flat-button color="primary" [disabled]="busy()" (click)="addRole()">
+      <mat-icon>add</mat-icon>
+      Add role
+    </button>
+  </header>
+
+  <div class="dms-table-container roles-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="4" [columns]="4" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load roles" [message]="error()!" />
+    } @else if (roles().length === 0) {
+      <app-empty-state
+        icon="admin_panel_settings"
+        title="No roles"
+        message="Nothing can be granted until a role exists."
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Scope</th>
+            <th scope="col">Recognised by the system</th>
+            <th scope="col" class="dms-table__actions"><span class="dms-visually-hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (role of roles(); track role.id) {
+            <tr (click)="openUsers(role)" tabindex="0" (keydown.enter)="openUsers(role)">
+              <td class="role-name">{{ role.name }}</td>
+              <td class="muted">{{ scopeLabel(role) }}</td>
+              <td>
+                @if (isBuiltIn(role)) {
+                  <span class="recognised">
+                    <mat-icon>verified_user</mat-icon>
+                    Enforced in code
+                  </span>
+                } @else {
+                  <!-- Every [Authorize(Roles = …)] in the API names one of the
+                       three built-ins. A role outside that set lets someone sign
+                       in and read what is open to any signed-in user — no more. -->
+                  <span
+                    class="unrecognised"
+                    matTooltip="No authorization check names this role. Holders can sign in and see screens open to any signed-in user, but nothing role-gated."
+                  >
+                    <mat-icon>help_outline</mat-icon>
+                    Not yet wired up
+                  </span>
+                }
+              </td>
+              <td class="dms-table__actions">
+                <mat-icon class="row-chevron">chevron_right</mat-icon>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <p class="roles-note">
+    Roles are granted per user on the
+    <strong>Users</strong> screen, where the scope shown here decides whether a
+    division or a depot is asked for.
+  </p>
+
+</div>

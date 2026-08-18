@@ -1,0 +1,135 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Stock report</h1>
+      <p class="dms-page-subtitle">
+        Stocked lines counted by depot or by category. Counts, not quantities —
+        parts are held in different units, so there is no meaningful total to add up.
+      </p>
+    </div>
+
+    <button
+      mat-stroked-button
+      [disabled]="exporting() || loading()"
+      (click)="exportCsv()"
+      matTooltip="Includes the totals row"
+    >
+      <mat-icon>download</mat-icon>
+      {{ exporting() ? 'Preparing…' : 'Export CSV' }}
+    </button>
+  </header>
+
+  <div class="filters">
+    <mat-button-toggle-group
+      [value]="groupBy"
+      (valueChange)="onGroupingChange($event)"
+      aria-label="Group by"
+    >
+      <mat-button-toggle [value]="grouping.Depot">By depot</mat-button-toggle>
+      <mat-button-toggle [value]="grouping.Category">By category</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [value]="depotId" (valueChange)="onDepotChange($event)">
+        <mat-option [value]="''">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="5" [columns]="6" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load the report" [message]="error()!" />
+    } @else if (report()) {
+
+      <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+           nested block rather than on the @else if above. -->
+      @if (report(); as summary) {
+
+      @if (summary.rows.length === 0) {
+        <app-empty-state
+          icon="inventory_2"
+          title="No stock recorded"
+          message="Nothing has been received into stock yet, so there is nothing to summarise."
+        />
+      } @else {
+        <table class="dms-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ groupHeader() }}</th>
+              <th scope="col" class="numeric">Stocked lines</th>
+              <th scope="col" class="numeric">In stock</th>
+              <th scope="col" class="numeric">Below reorder</th>
+              <th scope="col" class="numeric">Zero</th>
+              <th scope="col" class="numeric">Negative</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of summary.rows; track row.groupId) {
+              <tr>
+                <td class="group">{{ row.groupName }}</td>
+                <td class="numeric dms-numeric">{{ row.stockedLines | number }}</td>
+                <td class="numeric dms-numeric muted">{{ row.inStock | number }}</td>
+                <td class="numeric dms-numeric">
+                  <!-- A count is only useful if you can get to the rows behind it. -->
+                  @if (row.belowReorder > 0) {
+                    <a
+                      class="count-link count-link--warning"
+                      routerLink="/reports/low-stock"
+                    >{{ row.belowReorder | number }}</a>
+                  } @else {
+                    <span class="muted">0</span>
+                  }
+                </td>
+                <td class="numeric dms-numeric">
+                  @if (row.zeroStock > 0) {
+                    <a
+                      class="count-link"
+                      routerLink="/inventory/stock"
+                      [queryParams]="{ status: zeroStock }"
+                    >{{ row.zeroStock | number }}</a>
+                  } @else {
+                    <span class="muted">0</span>
+                  }
+                </td>
+                <td class="numeric dms-numeric">
+                  <!-- Never expected to be anything but zero, so a non-zero value
+                       is coloured as the anomaly it is rather than as a statistic. -->
+                  @if (row.negativeStock > 0) {
+                    <a
+                      class="count-link count-link--error"
+                      routerLink="/inventory/stock"
+                      [queryParams]="{ status: negativeStock }"
+                    >{{ row.negativeStock | number }}</a>
+                  } @else {
+                    <span class="muted">0</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>All</td>
+              <td class="numeric dms-numeric">{{ summary.totals.stockedLines | number }}</td>
+              <td class="numeric dms-numeric">{{ summary.totals.inStock | number }}</td>
+              <td class="numeric dms-numeric">{{ summary.totals.belowReorder | number }}</td>
+              <td class="numeric dms-numeric">{{ summary.totals.zeroStock | number }}</td>
+              <td class="numeric dms-numeric">{{ summary.totals.negativeStock | number }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      }
+
+      }
+
+    }
+  </div>
+
+</div>

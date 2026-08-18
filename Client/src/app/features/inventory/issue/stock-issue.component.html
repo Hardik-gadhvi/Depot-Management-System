@@ -1,0 +1,158 @@
+<div class="dms-page issue">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Issue stock</h1>
+      <p class="dms-page-subtitle">
+        Take parts out of a depot. Every line is recorded in the stock ledger.
+      </p>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    <section class="dms-surface issue__panel">
+      <div class="issue__header-fields">
+        <mat-form-field appearance="outline" class="issue__depot">
+          <mat-label>Depot</mat-label>
+          <mat-select
+            formControlName="depotId"
+            (selectionChange)="onDepotChange($event.value)"
+          >
+            @for (depot of depots(); track depot.id) {
+              <mat-option [value]="depot.id">{{ depot.name }} ({{ depot.code }})</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.depotId.touched && form.controls.depotId.invalid) {
+            <mat-error>Choose the depot issuing the stock.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="issue__reason">
+          <mat-label>Reason</mat-label>
+          <input
+            matInput
+            formControlName="reason"
+            maxlength="250"
+            placeholder="e.g. Workshop job 4821"
+          />
+          <mat-hint>Recorded against every line so the movement can be audited.</mat-hint>
+          @if (form.controls.reason.touched && form.controls.reason.invalid) {
+            <mat-error>A reason is required.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    @if (loadingStock()) {
+      <div class="issue__loading">
+        <mat-spinner diameter="28" />
+        <span class="dms-visually-hidden">Loading stock for this depot</span>
+      </div>
+    } @else if (form.controls.depotId.value && issuable().length === 0) {
+      <app-empty-state
+        icon="inventory_2"
+        title="Nothing in stock at this depot"
+        message="Receive goods against a purchase order before issuing them."
+      >
+        <button mat-stroked-button type="button" routerLink="/procurement/orders">
+          Go to purchase orders
+        </button>
+      </app-empty-state>
+    } @else if (issuable().length > 0) {
+
+      <section class="dms-surface issue__panel">
+        <header class="issue__panel-header">
+          <h2 class="issue__panel-title">Available parts</h2>
+          <button mat-button type="button" (click)="clearAll()">Clear</button>
+        </header>
+
+        <div class="dms-table-container issue__table">
+          <table class="dms-table">
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col">Category</th>
+                <th scope="col" class="numeric">Available</th>
+                <th scope="col" class="numeric issue__input-col">Issuing</th>
+                <th scope="col" class="numeric">Remaining</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="lines">
+              @for (balance of issuable(); track balance.id; let i = $index) {
+                <tr [formGroupName]="i">
+                  <td>
+                    <span class="dms-doc-number">{{ balance.partCode }}</span>
+                    <span class="line__name">{{ balance.partName }}</span>
+                  </td>
+                  <td class="muted">{{ balance.categoryName }}</td>
+                  <td class="numeric dms-numeric">
+                    {{ balance.availableQuantity | number: '1.0-2' }}
+                    <span class="unit">{{ balance.unit }}</span>
+                  </td>
+                  <td class="issue__input-col">
+                    <mat-form-field appearance="outline" class="issue__qty" subscriptSizing="dynamic">
+                      <input
+                        matInput
+                        type="number"
+                        min="0"
+                        [max]="balance.availableQuantity"
+                        step="any"
+                        placeholder="0"
+                        formControlName="quantity"
+                        [attr.aria-label]="'Quantity to issue for ' + balance.partCode"
+                      />
+                    </mat-form-field>
+                  </td>
+                  <!-- The consequence of what has been typed, shown before it is
+                       committed rather than discovered afterwards. -->
+                  <td
+                    class="numeric dms-numeric remaining"
+                    [class.remaining--zero]="remainingAfter(i) === 0 && entered(i) > 0"
+                  >
+                    {{ remainingAfter(i) | number: '1.0-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="issue__notice">
+        <mat-icon>info</mat-icon>
+        <span>
+          Issuing reduces stock immediately and writes an audit row per line.
+          Quantities are capped at what the depot holds.
+        </span>
+      </p>
+
+      <div class="issue__footer">
+        <span class="issue__summary">
+          @if (hasAnything()) {
+            {{ totalLines() }} {{ totalLines() === 1 ? 'line' : 'lines' }} ready to post
+          } @else {
+            Enter a quantity against at least one part
+          }
+        </span>
+
+        <button mat-button type="button" routerLink="/inventory/stock">Cancel</button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="saving() || !hasAnything() || form.invalid"
+        >
+          @if (saving()) {
+            <mat-spinner diameter="18" />
+            <span>Posting…</span>
+          } @else {
+            <span>Issue stock</span>
+          }
+        </button>
+      </div>
+    }
+
+  </form>
+
+</div>

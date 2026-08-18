@@ -1,0 +1,160 @@
+.detail__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-16);
+}
+
+.detail__header {
+  align-items: center;
+}
+
+.detail__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+  min-width: 0;
+}
+
+.detail__back {
+  margin-top: -4px;
+  flex-shrink: 0;
+}
+
+.detail__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+}
+
+// Marks the administrator's own account, which is where the lock-out guards bite.
+.detail__you {
+  padding: 1px var(--dms-space-2);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-sm);
+
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-2xs);
+  letter-spacing: var(--dms-tracking-wide);
+  text-transform: uppercase;
+}
+
+.detail__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  flex-wrap: wrap;
+}
+
+.detail__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+  margin-bottom: var(--dms-space-5);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  border-radius: var(--dms-radius-md);
+
+  background-color: var(--dms-info-bg);
+  border: 1px solid var(--dms-info-border);
+  color: var(--dms-info);
+  font-size: var(--dms-text-sm);
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.detail__panel {
+  max-width: 760px;
+}
+
+.detail__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-4);
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.detail__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.detail__panel-note {
+  margin-top: 2px;
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-xs);
+}
+
+// -----------------------------------------------------------------------------
+// Grants
+// A list rather than a table: each row is one fact with one action, and a table
+// would promise columns that carry nothing.
+// -----------------------------------------------------------------------------
+.grants {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-4);
+
+  padding: var(--dms-space-3) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-divider);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.grant__body {
+  display: flex;
+  align-items: baseline;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.grant__role {
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+}
+
+.grant__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+
+  color: var(--dms-text-secondary);
+  font-size: var(--dms-text-xs);
+
+  .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    color: var(--dms-text-tertiary);
+  }
+}
+
+// Organisation-wide authority reads as the exception it is.
+.grant__scope--global {
+  color: var(--dms-text-tertiary);
+}
+
+.grant__remove {
+  flex-shrink: 0;
+  color: var(--dms-text-tertiary);
+
+  &:hover:not(:disabled) {
+    color: var(--dms-error);
+  }
+}

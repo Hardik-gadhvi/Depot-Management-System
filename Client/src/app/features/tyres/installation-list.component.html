@@ -1,0 +1,99 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Installations</h1>
+      <p class="dms-page-subtitle">
+        Which tyres are on which vehicles, and which have come off.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Vehicle or tyre number" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Showing</mat-label>
+      <mat-select [value]="period" (valueChange)="onPeriodChange($event)">
+        <mat-option value="current">On the road now</mat-option>
+        <mat-option value="past">Come off</mat-option>
+        <mat-option value="all">All</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [value]="depotFilter" (valueChange)="onDepotChange($event)">
+        <mat-option [value]="''">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="8" [columns]="5" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load installations" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="build"
+        title="Nothing to show"
+        [message]="hasFilters() ? 'Nothing matches those filters.' : 'No tyres have been fitted yet.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">Vehicle</th>
+            <th scope="col">Position</th>
+            <th scope="col">Tyre</th>
+            <th scope="col">Fitted</th>
+            <th scope="col">Removed</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page().items; track row.id) {
+            <tr (click)="openTyre(row)" tabindex="0" (keydown.enter)="openTyre(row)">
+              <td class="vehicle">{{ row.vehicleRegistration }}</td>
+              <td class="muted">{{ row.position }}</td>
+              <td>
+                <span class="dms-doc-number">{{ row.tyreNumber }}</span>
+                @if (row.replacedTyreNumber) {
+                  <!-- Named rather than implied by two rows with adjacent dates. -->
+                  <span class="replaced">replaced {{ row.replacedTyreNumber }}</span>
+                }
+              </td>
+              <td class="muted">{{ row.installedAt | date: 'd MMM y' }}</td>
+              <td>
+                @if (row.removedAt) {
+                  <span class="muted">{{ row.removedAt | date: 'd MMM y' }}</span>
+                } @else {
+                  <span class="on-road">On the road</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

@@ -1,0 +1,143 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Tyre inventory</h1>
+      <p class="dms-page-subtitle">
+        Every tyre held at your depots, and the vehicle it is on.
+      </p>
+    </div>
+
+    @if (canAdd()) {
+      <button mat-flat-button color="primary" (click)="add()">
+        <mat-icon>add</mat-icon>
+        Add tyre
+      </button>
+    }
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Number, size or category" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="statusFilter" (valueChange)="onStatusChange($event)">
+        <mat-option [value]="''">All</mat-option>
+        @for (status of statuses; track status.value) {
+          <mat-option [value]="status.value">{{ status.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [value]="depotFilter" (valueChange)="onDepotChange($event)">
+        <mat-option [value]="''">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Warranty</mat-label>
+      <mat-select [value]="warrantyFilter" (valueChange)="onWarrantyChange($event)">
+        <mat-option [value]="''">Any</mat-option>
+        <mat-option value="valid">In warranty</mat-option>
+        <mat-option value="expired">Expired</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="8" [columns]="6" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load tyres" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="tire_repair"
+        title="No tyres found"
+        [message]="hasFilters() ? 'Nothing matches those filters.' : 'No tyres have been added yet.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('number')" [class.sort--active]="isSorted('number')">
+                Tyre <mat-icon>{{ sortIcon('number') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('size')" [class.sort--active]="isSorted('size')">
+                Size <mat-icon>{{ sortIcon('size') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">Depot</th>
+            <th scope="col">Status</th>
+            <th scope="col">Fitted to</th>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('warranty')" [class.sort--active]="isSorted('warranty')">
+                Warranty <mat-icon>{{ sortIcon('warranty') }}</mat-icon>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tyre of page().items; track tyre.id) {
+            <tr (click)="open(tyre)" tabindex="0" (keydown.enter)="open(tyre)">
+              <td>
+                <span class="dms-doc-number">{{ tyre.tyreNumber }}</span>
+                <span class="category">{{ tyre.category }}</span>
+              </td>
+              <td class="muted">{{ tyre.size }}</td>
+              <td class="muted">{{ tyre.depotName }}</td>
+              <td>
+                <app-status-badge [label]="tyre.statusName" [tone]="tone(tyre.statusId)" />
+              </td>
+              <td>
+                @if (tyre.fittedTo) {
+                  <span class="fitted">
+                    {{ tyre.fittedTo }}
+                    <span class="fitted__position">{{ tyre.fittedPosition }}</span>
+                  </span>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+              <td>
+                <!-- An expired warranty is worth seeing but never blocks anything,
+                     so it is a marker on the date rather than a status of its own. -->
+                @if (expired(tyre)) {
+                  <span class="warranty warranty--expired" matTooltip="Warranty has run out">
+                    <mat-icon>schedule</mat-icon>
+                    {{ tyre.warrantyTill | date: 'd MMM y' }}
+                  </span>
+                } @else {
+                  <span class="muted">{{ tyre.warrantyTill | date: 'd MMM y' }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

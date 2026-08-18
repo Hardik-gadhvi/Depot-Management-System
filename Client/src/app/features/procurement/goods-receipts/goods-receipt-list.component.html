@@ -1,0 +1,91 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Goods receipts</h1>
+      <p class="dms-page-subtitle">
+        Every receipt posted to the stock ledger, most recent first.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="GRN or order number" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [formControl]="depotId" (selectionChange)="onDepotChange($event.value)">
+        <mat-option [value]="null">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (hasFilters()) {
+      <button mat-button (click)="clearFilters()">
+        <mat-icon>close</mat-icon>
+        Clear
+      </button>
+    }
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="6" [columns]="5" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load goods receipts" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="inventory"
+        title="No goods receipts found"
+        [message]="hasFilters()
+          ? 'Nothing matches these filters.'
+          : 'Receipts appear here once goods are received against a purchase order.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">GRN</th>
+            <th scope="col">Order</th>
+            <th scope="col">Depot</th>
+            <th scope="col">Received</th>
+            <th scope="col" class="numeric">Lines</th>
+            <th scope="col" class="numeric">Quantity</th>
+            <th scope="col" class="dms-table__actions"><span class="dms-visually-hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (receipt of page().items; track receipt.id) {
+            <tr (click)="open(receipt)" tabindex="0" (keydown.enter)="open(receipt)">
+              <td><span class="dms-doc-number">{{ receipt.grnNumber }}</span></td>
+              <td><span class="dms-doc-number muted">{{ receipt.purchaseOrderNumber }}</span></td>
+              <td>{{ receipt.depotName }}</td>
+              <td>{{ receipt.receivedDate | date: 'd MMM y, HH:mm' }}</td>
+              <td class="numeric dms-numeric muted">{{ receipt.lineCount }}</td>
+              <td class="numeric dms-numeric strong">{{ receipt.totalQuantity | number: '1.0-2' }}</td>
+              <td class="dms-table__actions"><mat-icon class="row-chevron">chevron_right</mat-icon></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

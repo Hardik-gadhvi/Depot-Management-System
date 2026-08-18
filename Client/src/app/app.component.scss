@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Visible only when focused — the first stop for a keyboard user, letting them
+// jump past the sidebar straight into the page content.
+.skip-link {
+  position: absolute;
+  top: var(--dms-space-2);
+  left: var(--dms-space-2);
+  z-index: calc(var(--dms-z-splash) + 1);
+
+  padding: var(--dms-space-2) var(--dms-space-4);
+  border-radius: var(--dms-radius-sm);
+
+  background-color: var(--dms-primary);
+  color: var(--dms-text-on-brand);
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  text-decoration: none;
+
+  transform: translateY(-200%);
+  transition: transform var(--dms-duration-fast) var(--dms-ease);
+
+  &:focus-visible {
+    transform: translateY(0);
+    text-decoration: none;
+  }
+}

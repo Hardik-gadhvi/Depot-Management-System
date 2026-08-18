@@ -1,0 +1,240 @@
+// =============================================================================
+// Shared component classes
+// -----------------------------------------------------------------------------
+// Patterns that recur across features and are not worth a component wrapper.
+// Anything with behaviour or state belongs in a real Angular component instead.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Page scaffolding
+// -----------------------------------------------------------------------------
+.dms-page {
+  max-width: var(--dms-content-max-width);
+  margin: 0 auto;
+  padding: var(--dms-space-6) var(--dms-space-8) var(--dms-space-12);
+
+  @media (max-width: 900px) {
+    padding: var(--dms-space-4) var(--dms-space-4) var(--dms-space-10);
+  }
+}
+
+.dms-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dms-space-4);
+  margin-bottom: var(--dms-space-6);
+  flex-wrap: wrap;
+}
+
+.dms-page-title {
+  font-size: var(--dms-text-2xl);
+  font-weight: var(--dms-weight-semibold);
+  color: var(--dms-text-primary);
+}
+
+.dms-page-subtitle {
+  margin-top: var(--dms-space-1);
+  font-size: var(--dms-text-md);
+  color: var(--dms-text-secondary);
+}
+
+.dms-section-title {
+  font-size: var(--dms-text-xl);
+  font-weight: var(--dms-weight-semibold);
+  margin-bottom: var(--dms-space-4);
+}
+
+// -----------------------------------------------------------------------------
+// Surface
+// -----------------------------------------------------------------------------
+.dms-surface {
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-lg);
+}
+
+.dms-surface-padded {
+  @extend .dms-surface;
+  padding: var(--dms-space-6);
+}
+
+// -----------------------------------------------------------------------------
+// Status badge
+// Colour is set by a modifier class rather than inline, so a status can never
+// be rendered in an arbitrary colour.
+// -----------------------------------------------------------------------------
+.dms-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+
+  padding: 2px var(--dms-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--dms-radius-sm);
+
+  font-size: var(--dms-text-xs);
+  font-weight: var(--dms-weight-medium);
+  line-height: 1.5;
+  white-space: nowrap;
+
+  // The leading dot carries the status redundantly with shape and position,
+  // so the badge does not rely on colour alone.
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+
+  &--neutral {
+    color: var(--dms-neutral-status);
+    background-color: var(--dms-neutral-status-bg);
+    border-color: var(--dms-neutral-status-border);
+  }
+
+  &--success {
+    color: var(--dms-success);
+    background-color: var(--dms-success-bg);
+    border-color: var(--dms-success-border);
+  }
+
+  &--warning {
+    color: var(--dms-warning);
+    background-color: var(--dms-warning-bg);
+    border-color: var(--dms-warning-border);
+  }
+
+  &--error {
+    color: var(--dms-error);
+    background-color: var(--dms-error-bg);
+    border-color: var(--dms-error-border);
+  }
+
+  &--info {
+    color: var(--dms-info);
+    background-color: var(--dms-info-bg);
+    border-color: var(--dms-info-border);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Skeleton loader
+// Sized by the caller to match the real content, so nothing reflows on load.
+// -----------------------------------------------------------------------------
+.dms-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dms-radius-sm);
+  background-color: var(--dms-surface-sunken);
+
+  // Held invisible for a beat before fading in.
+  //
+  // Most of these queries answer in well under 100ms, and a skeleton that
+  // appears and vanishes inside a single blink reads as the screen glitching
+  // rather than loading. With the delay, a fast response replaces the skeleton
+  // before it was ever seen; only a genuinely slow one shows placeholder rows.
+  opacity: 0;
+  animation: dms-skeleton-appear 140ms var(--dms-ease) 220ms forwards;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.28),
+      transparent
+    );
+    animation: dms-shimmer 1.4s infinite;
+  }
+}
+
+[data-theme='dark'] .dms-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.06),
+    transparent
+  );
+}
+
+@keyframes dms-skeleton-appear {
+  to { opacity: 1; }
+}
+
+@keyframes dms-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Empty state
+// -----------------------------------------------------------------------------
+.dms-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dms-space-2);
+
+  padding: var(--dms-space-16) var(--dms-space-6);
+  text-align: center;
+
+  .mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    margin-bottom: var(--dms-space-2);
+    color: var(--dms-text-tertiary);
+  }
+
+  &__title {
+    font-size: var(--dms-text-lg);
+    font-weight: var(--dms-weight-medium);
+    color: var(--dms-text-primary);
+  }
+
+  &__message {
+    max-width: 42ch;
+    font-size: var(--dms-text-md);
+    color: var(--dms-text-secondary);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Table container — horizontal overflow is contained here so the page body
+// never scrolls sideways.
+// -----------------------------------------------------------------------------
+.dms-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-lg);
+  background-color: var(--dms-surface);
+}
+
+.dms-table-sticky-header {
+  .mat-mdc-header-row {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Snackbar tones
+// Applied via panelClass from NotificationService. Only the accent bar changes —
+// a fully coloured toast is hard to read and shouts louder than the message needs.
+// -----------------------------------------------------------------------------
+.dms-snack--success .mdc-snackbar__surface {
+  border-left: 3px solid var(--dms-success);
+}
+
+.dms-snack--error .mdc-snackbar__surface {
+  border-left: 3px solid var(--dms-error);
+}

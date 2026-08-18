@@ -1,0 +1,190 @@
+<div class="dms-page">
+
+  @if (loading()) {
+    <div class="detail__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading purchase order</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load this order" [message]="error()!">
+      <button mat-stroked-button routerLink="/procurement/orders">Back to orders</button>
+    </app-empty-state>
+  } @else if (order()) {
+
+    <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+         nested block rather than on the @else if above. -->
+    @if (order(); as po) {
+
+    <header class="dms-page-header detail__header">
+      <div class="detail__identity">
+        <button mat-icon-button class="detail__back" (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div>
+          <div class="detail__title-row">
+            <h1 class="dms-page-title dms-doc-number">{{ po.orderNumber }}</h1>
+            <app-status-badge
+              [label]="po.isFullyReceived ? 'Fully received' : 'Open'"
+              [tone]="po.isFullyReceived ? 'success' : 'info'"
+            />
+          </div>
+          <p class="dms-page-subtitle">
+            {{ po.depotName }} · from
+            <a [routerLink]="['/procurement/requests', po.purchaseRequestId]" class="dms-doc-number">
+              {{ po.purchaseRequestNumber }}
+            </a>
+            · {{ po.createdAt | date: 'd MMM y' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="detail__actions">
+        @if (canReceive()) {
+          <button
+            mat-flat-button
+            color="primary"
+            [routerLink]="['/procurement/orders', po.id, 'receive']"
+          >
+            <mat-icon>inventory</mat-icon>
+            Receive goods
+          </button>
+        }
+      </div>
+    </header>
+
+    <!-- Fulfilment at a glance: the question asked of an open order is always
+         "how much is still to come". -->
+    <section class="fulfilment">
+      <div class="fulfilment__labels">
+        <span class="fulfilment__title">Received</span>
+        <span class="fulfilment__figures dms-numeric">
+          {{ totalReceived() | number: '1.0-2' }} of {{ totalOrdered() | number: '1.0-2' }}
+          <span class="fulfilment__percent">({{ receivedPercent() }}%)</span>
+        </span>
+      </div>
+      <div
+        class="fulfilment__track"
+        role="progressbar"
+        [attr.aria-valuenow]="receivedPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="'Order fulfilment ' + receivedPercent() + ' percent'"
+      >
+        <div
+          class="fulfilment__bar"
+          [class.fulfilment__bar--complete]="po.isFullyReceived"
+          [style.width.%]="receivedPercent()"
+        ></div>
+      </div>
+    </section>
+
+    <div class="detail__grid">
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">Order lines</h2>
+          <span class="detail__count">{{ po.items.length }} lines</span>
+        </header>
+
+        <div class="dms-table-container detail__table">
+          <table class="dms-table">
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col" class="numeric">Ordered</th>
+                <th scope="col" class="numeric">Received</th>
+                <th scope="col" class="numeric">Outstanding</th>
+                <th scope="col" class="numeric">Unit price</th>
+                <th scope="col" class="numeric">GST %</th>
+                <th scope="col" class="numeric">Line total</th>
+                <th scope="col">State</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of po.items; track line.id) {
+                <tr>
+                  <td>
+                    <span class="dms-doc-number">{{ line.partCode }}</span>
+                    <span class="line__name">{{ line.partName }}</span>
+                  </td>
+                  <td class="numeric dms-numeric">
+                    {{ line.quantity | number: '1.0-2' }}<span class="unit">{{ line.unit }}</span>
+                  </td>
+                  <td class="numeric dms-numeric">{{ line.receivedQuantity | number: '1.0-2' }}</td>
+                  <td class="numeric dms-numeric" [class.strong]="line.outstandingQuantity > 0">
+                    {{ line.outstandingQuantity | number: '1.0-2' }}
+                  </td>
+                  <td class="numeric dms-numeric muted">{{ line.unitPrice | number: '1.2-2' }}</td>
+                  <td class="numeric dms-numeric muted">{{ line.gstPercent | number: '1.0-2' }}</td>
+                  <td class="numeric dms-numeric">{{ line.lineTotal | number: '1.2-2' }}</td>
+                  <td>
+                    <app-status-badge
+                      [label]="lineLabel(line.outstandingQuantity, line.receivedQuantity)"
+                      [tone]="lineTone(line.outstandingQuantity, line.receivedQuantity)"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6">Subtotal</td>
+                <td class="numeric dms-numeric">{{ po.subTotal | number: '1.2-2' }}</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td colspan="6">GST</td>
+                <td class="numeric dms-numeric">{{ po.gstAmount | number: '1.2-2' }}</td>
+                <td></td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="6">Total</td>
+                <td class="numeric dms-numeric">{{ po.totalAmount | number: '1.2-2' }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">Receipts</h2>
+          <span class="detail__count">{{ po.receipts.length }}</span>
+        </header>
+
+        @if (po.receipts.length === 0) {
+          <app-empty-state
+            icon="inventory"
+            title="Nothing received yet"
+            message="Goods receipts posted against this order will appear here."
+          />
+        } @else {
+          <ul class="receipts">
+            @for (receipt of po.receipts; track receipt.id) {
+              <li>
+                <a class="receipts__item" [routerLink]="['/procurement/grn', receipt.id]">
+                  <div class="receipts__main">
+                    <span class="dms-doc-number">{{ receipt.grnNumber }}</span>
+                    <span class="receipts__meta">
+                      {{ receipt.receivedDate | date: 'd MMM y, HH:mm' }} · {{ receipt.depotName }}
+                    </span>
+                  </div>
+                  <span class="receipts__qty dms-numeric">
+                    {{ receipt.totalQuantity | number: '1.0-2' }}
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+    </div>
+
+    }
+
+  }
+
+</div>

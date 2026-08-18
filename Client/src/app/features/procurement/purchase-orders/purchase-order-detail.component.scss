@@ -1,0 +1,190 @@
+@use '../procurement-table.scss';
+
+.detail__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-16);
+}
+
+.detail__header {
+  align-items: center;
+}
+
+.detail__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+  min-width: 0;
+}
+
+.detail__back {
+  margin-top: -4px;
+  flex-shrink: 0;
+}
+
+.detail__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+}
+
+.detail__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  flex-wrap: wrap;
+}
+
+// -----------------------------------------------------------------------------
+// Fulfilment bar — the one number that matters on an open order.
+// -----------------------------------------------------------------------------
+.fulfilment {
+  margin-bottom: var(--dms-space-5);
+  padding: var(--dms-space-4) var(--dms-space-5);
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-lg);
+}
+
+.fulfilment__labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-3);
+}
+
+.fulfilment__title {
+  font-size: var(--dms-text-2xs);
+  font-weight: var(--dms-weight-semibold);
+  letter-spacing: var(--dms-tracking-wide);
+  text-transform: uppercase;
+  color: var(--dms-text-tertiary);
+}
+
+.fulfilment__figures {
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  color: var(--dms-text-primary);
+}
+
+.fulfilment__percent {
+  margin-left: var(--dms-space-1);
+  color: var(--dms-text-tertiary);
+  font-weight: var(--dms-weight-regular);
+}
+
+.fulfilment__track {
+  height: 6px;
+  border-radius: var(--dms-radius-pill);
+  background-color: var(--dms-surface-sunken);
+  overflow: hidden;
+}
+
+.fulfilment__bar {
+  height: 100%;
+  border-radius: var(--dms-radius-pill);
+  background-color: var(--dms-primary);
+  transition: width var(--dms-duration-slow) var(--dms-ease-out);
+}
+
+// Green only at 100%: a partial fill in success colour would read as "done".
+.fulfilment__bar--complete {
+  background-color: var(--dms-success);
+}
+
+// -----------------------------------------------------------------------------
+// Layout — lines need the width, receipts are a narrower rail.
+// -----------------------------------------------------------------------------
+.detail__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr);
+  gap: var(--dms-space-4);
+  align-items: start;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.detail__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.detail__count {
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+}
+
+.detail__table {
+  border: 0;
+  border-radius: 0;
+}
+
+// Part code and description stacked, so the code stays scannable while the
+// description remains available without a second column.
+.line__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+.total-row td {
+  font-size: var(--dms-text-md);
+  border-top: 1px solid var(--dms-border-strong);
+}
+
+// -----------------------------------------------------------------------------
+// Receipts rail
+// -----------------------------------------------------------------------------
+.receipts {
+  list-style: none;
+  margin: 0;
+  padding: var(--dms-space-2) 0;
+}
+
+.receipts__item {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+
+  padding: var(--dms-space-3) var(--dms-space-5);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+    text-decoration: none;
+  }
+}
+
+.receipts__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.receipts__meta {
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+}
+
+.receipts__qty {
+  margin-left: auto;
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  white-space: nowrap;
+}

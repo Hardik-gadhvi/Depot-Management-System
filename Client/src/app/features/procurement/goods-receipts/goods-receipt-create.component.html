@@ -1,0 +1,143 @@
+<div class="dms-page receive">
+
+  @if (loading()) {
+    <div class="receive__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading purchase order</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load this order" [message]="error()!">
+      <button mat-stroked-button routerLink="/procurement/orders">Back to orders</button>
+    </app-empty-state>
+  } @else if (order()) {
+
+    @if (order(); as po) {
+
+    <header class="dms-page-header">
+      <div class="receive__identity">
+        <button mat-icon-button (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div>
+          <h1 class="dms-page-title">Receive goods</h1>
+          <p class="dms-page-subtitle">
+            Against <span class="dms-doc-number">{{ po.orderNumber }}</span> · {{ po.depotName }}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    @if (outstandingLines().length === 0) {
+      <app-empty-state
+        icon="check_circle"
+        title="This order is fully received"
+        message="Every line has been received in full, so there is nothing left to post."
+      >
+        <button mat-stroked-button [routerLink]="['/procurement/orders', po.id]">
+          Back to the order
+        </button>
+      </app-empty-state>
+    } @else {
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+        <section class="dms-surface receive__panel">
+          <header class="receive__panel-header">
+            <h2 class="receive__panel-title">Outstanding lines</h2>
+            <div class="receive__bulk">
+              <button mat-button type="button" (click)="receiveAll()">
+                <mat-icon>done_all</mat-icon>
+                Receive all outstanding
+              </button>
+              <button mat-button type="button" (click)="clearAll()">Clear</button>
+            </div>
+          </header>
+
+          <div class="dms-table-container receive__table">
+            <table class="dms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col" class="numeric">Ordered</th>
+                  <th scope="col" class="numeric">Already received</th>
+                  <th scope="col" class="numeric">Outstanding</th>
+                  <th scope="col" class="numeric receive__input-col">Receiving now</th>
+                </tr>
+              </thead>
+              <tbody formArrayName="lines">
+                @for (line of outstandingLines(); track line.id; let i = $index) {
+                  <tr [formGroupName]="i">
+                    <td>
+                      <span class="dms-doc-number">{{ line.partCode }}</span>
+                      <span class="line__name">{{ line.partName }}</span>
+                    </td>
+                    <td class="numeric dms-numeric">{{ line.quantity | number: '1.0-2' }}</td>
+                    <td class="numeric dms-numeric muted">
+                      {{ line.receivedQuantity | number: '1.0-2' }}
+                    </td>
+                    <td class="numeric dms-numeric strong">
+                      {{ line.outstandingQuantity | number: '1.0-2' }}
+                      <span class="unit">{{ line.unit }}</span>
+                    </td>
+                    <td class="receive__input-col">
+                      <mat-form-field appearance="outline" class="receive__qty" subscriptSizing="dynamic">
+                        <input
+                          matInput
+                          type="number"
+                          min="0"
+                          [max]="line.outstandingQuantity"
+                          step="any"
+                          placeholder="0"
+                          formControlName="quantity"
+                          [attr.aria-label]="'Quantity received for ' + line.partCode"
+                        />
+                      </mat-form-field>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">Total being received</td>
+                  <td class="numeric dms-numeric">{{ totalEntered() | number: '1.0-2' }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <p class="receive__notice">
+          <mat-icon>info</mat-icon>
+          <span>
+            Posting a receipt updates stock immediately and cannot be reversed from
+            this screen. Quantities are capped at what is still outstanding.
+          </span>
+        </p>
+
+        <div class="receive__footer">
+          <button mat-button type="button" [routerLink]="['/procurement/orders', po.id]">
+            Cancel
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="saving() || !hasAnything() || form.invalid"
+          >
+            @if (saving()) {
+              <mat-spinner diameter="18" />
+              <span>Posting…</span>
+            } @else {
+              <span>Post receipt</span>
+            }
+          </button>
+        </div>
+
+      </form>
+    }
+
+    }
+
+  }
+
+</div>

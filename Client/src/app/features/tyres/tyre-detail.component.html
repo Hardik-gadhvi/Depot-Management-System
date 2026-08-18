@@ -1,0 +1,156 @@
+<div class="dms-page">
+
+  @if (loading()) {
+    <div class="detail__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading tyre</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load this tyre" [message]="error()!">
+      <button mat-stroked-button routerLink="/tyres">Back to tyres</button>
+    </app-empty-state>
+  } @else if (tyre()) {
+
+    <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+         nested block rather than on the @else if above. -->
+    @if (tyre(); as t) {
+
+    <header class="dms-page-header detail__header">
+      <div class="detail__identity">
+        <button mat-icon-button class="detail__back" (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div>
+          <div class="detail__title-row">
+            <h1 class="dms-page-title dms-doc-number">{{ t.tyreNumber }}</h1>
+            <app-status-badge [label]="t.statusName" [tone]="tone(t.statusId)" />
+          </div>
+          <p class="dms-page-subtitle">
+            {{ t.size }} · {{ t.category }} · {{ t.depotName }}
+          </p>
+        </div>
+      </div>
+
+      <div class="detail__actions">
+        @if (canFit()) {
+          <button mat-flat-button color="primary" [disabled]="busy()" (click)="fit()">
+            <mat-icon>add_circle</mat-icon>
+            Fit to vehicle
+          </button>
+        }
+        @if (canRemove()) {
+          <button mat-stroked-button [disabled]="busy()" (click)="remove()">
+            <mat-icon>remove_circle_outline</mat-icon>
+            Take off
+          </button>
+          <button mat-stroked-button [disabled]="busy()" (click)="removeAndScrap()">
+            Take off and scrap
+          </button>
+        }
+        @if (canScrap()) {
+          <button mat-stroked-button [disabled]="busy()" (click)="scrap()">
+            <mat-icon>delete_outline</mat-icon>
+            Scrap
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (blockedReason(); as reason) {
+      <p class="detail__notice">
+        <mat-icon>info</mat-icon>
+        <span>{{ reason }}</span>
+      </p>
+    }
+
+    <div class="detail__grid">
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">Details</h2>
+        </header>
+
+        <dl class="facts">
+          <div class="fact">
+            <dt>Status</dt>
+            <dd>{{ t.statusName }}</dd>
+          </div>
+
+          <div class="fact">
+            <dt>Depot</dt>
+            <dd>{{ t.depotName }}</dd>
+          </div>
+
+          <div class="fact">
+            <dt>Fitted to</dt>
+            <dd>
+              @if (t.fittedTo) {
+                {{ t.fittedTo }} <span class="fact__muted">{{ t.fittedPosition }}</span>
+              } @else {
+                <span class="fact__muted">Not on a vehicle</span>
+              }
+            </dd>
+          </div>
+
+          <div class="fact">
+            <dt>Warranty till</dt>
+            <dd>
+              {{ t.warrantyTill | date: 'd MMM y' }}
+              @if (warrantyExpired()) {
+                <span class="fact__expired">expired</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">History</h2>
+          <span class="detail__count">{{ t.history.length }} fittings</span>
+        </header>
+
+        @if (t.history.length === 0) {
+          <app-empty-state
+            icon="history"
+            title="Never fitted"
+            message="This tyre has not been on a vehicle yet."
+          />
+        } @else {
+          <ol class="timeline">
+            @for (entry of t.history; track entry.id) {
+              <li class="timeline__event">
+                <span class="timeline__marker" aria-hidden="true"></span>
+                <div class="timeline__body">
+                  <span class="timeline__label">
+                    {{ entry.vehicleRegistration }}
+                    <span class="timeline__position">{{ entry.position }}</span>
+                  </span>
+                  <span class="timeline__meta">
+                    {{ entry.installedAt | date: 'd MMM y' }}
+                    @if (entry.removedAt) {
+                      — {{ entry.removedAt | date: 'd MMM y' }}
+                    } @else {
+                      — still on
+                    }
+                  </span>
+                  @if (entry.replacedTyreNumber) {
+                    <span class="timeline__note">
+                      Replaced {{ entry.replacedTyreNumber }}
+                    </span>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+    </div>
+
+    }
+
+  }
+
+</div>

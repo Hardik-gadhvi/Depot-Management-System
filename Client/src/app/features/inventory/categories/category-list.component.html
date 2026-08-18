@@ -1,0 +1,98 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Categories</h1>
+      <p class="dms-page-subtitle">
+        How parts are filed. A name may be reused under a different parent —
+        "Filters" can sit under both Engine and Hydraulics.
+      </p>
+    </div>
+
+    @if (canAdd()) {
+      <button mat-flat-button color="primary" [disabled]="busy()" (click)="add()">
+        <mat-icon>add</mat-icon>
+        Add category
+      </button>
+    }
+  </header>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="6" [columns]="3" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load categories" [message]="error()!" />
+    } @else if (rows().length === 0) {
+      <app-empty-state
+        icon="category"
+        title="No categories yet"
+        message="Parts are filed by category, so add one before adding parts."
+      />
+    } @else {
+      <ul class="tree">
+        @for (row of visibleRows(); track row.id) {
+          <li class="node" [style.padding-left.px]="row.depth * 24">
+            <!-- Only a branch gets a disclosure control. A leaf reserves the same
+                 width so the names stay in one column. -->
+            @if (row.hasChildren) {
+              <button
+                mat-icon-button
+                class="node__toggle"
+                (click)="toggle(row)"
+                [attr.aria-expanded]="!isCollapsed(row)"
+                [attr.aria-label]="(isCollapsed(row) ? 'Expand ' : 'Collapse ') + row.name"
+              >
+                <mat-icon>{{ isCollapsed(row) ? 'chevron_right' : 'expand_more' }}</mat-icon>
+              </button>
+            } @else {
+              <span class="node__toggle node__toggle--empty" aria-hidden="true"></span>
+            }
+
+            <span class="node__name">{{ row.name }}</span>
+
+            <span class="node__counts">
+              @if (row.partCount > 0) {
+                <button class="node__count" type="button" (click)="openParts(row)">
+                  {{ row.partCount }} {{ row.partCount === 1 ? 'part' : 'parts' }}
+                </button>
+              } @else {
+                <span class="node__count node__count--nil">No parts</span>
+              }
+
+              <!-- Shown only where it differs, so the screen never asserts two
+                   numbers for the same thing. -->
+              @if (row.totalPartCount > row.partCount) {
+                <span
+                  class="node__rollup"
+                  [matTooltip]="'Including sub-categories'"
+                >{{ row.totalPartCount }} in total</span>
+              }
+            </span>
+
+            @if (canAdd()) {
+              <button
+                mat-icon-button
+                class="node__add"
+                [disabled]="busy()"
+                (click)="add(row)"
+                [attr.aria-label]="'Add a category under ' + row.name"
+                [matTooltip]="'Add under ' + row.name"
+              >
+                <mat-icon>add</mat-icon>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (!loading() && rows().length > 0) {
+    <p class="tree-note">
+      {{ totalCategories() }} categories. Deleting one is not offered — parts
+      reference it, and the API has no endpoint that would leave them filed
+      nowhere.
+    </p>
+  }
+
+</div>

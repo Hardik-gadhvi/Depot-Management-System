@@ -1,0 +1,115 @@
+<header class="header">
+
+  <button
+    type="button"
+    class="header__nav-toggle"
+    (click)="openMobileNav.emit()"
+    aria-label="Open navigation"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <!-- A button rather than an input: typing happens in the palette, and an input
+       here would need its value handed over on open and kept in step afterwards
+       for no gain. It looks like a field because that is what people look for. -->
+  <button type="button" class="header__search" (click)="openSearch()">
+    <mat-icon class="header__search-icon">search</mat-icon>
+    <span class="header__search-text">Search parts, requests, orders…</span>
+    <kbd class="header__kbd">Ctrl K</kbd>
+  </button>
+
+  <div class="header__actions">
+
+    <button
+      type="button"
+      mat-icon-button
+      (click)="theme.toggle()"
+      [matTooltip]="theme.resolved() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.aria-label]="theme.resolved() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      <mat-icon>{{ theme.resolved() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <button
+      type="button"
+      mat-icon-button
+      class="header__bell"
+      [matMenuTriggerFor]="notificationMenu"
+      (menuOpened)="onNotificationsOpened()"
+      matTooltip="What needs your attention"
+      [attr.aria-label]="notifications().total > 0
+        ? notifications().total + ' items need attention'
+        : 'Nothing needs attention'"
+    >
+      <mat-icon>{{ notifications().total > 0 ? 'notifications' : 'notifications_none' }}</mat-icon>
+
+      @if (notifications().total > 0) {
+        <!-- Capped at 99+: a badge is a prompt to look, and four digits stop it
+             being readable without telling anyone more. -->
+        <span class="header__badge" aria-hidden="true">
+          {{ notifications().total > 99 ? '99+' : notifications().total }}
+        </span>
+      }
+    </button>
+
+    <mat-menu #notificationMenu="matMenu" xPosition="before" class="dms-notification-menu">
+      @if (notifications().items.length === 0) {
+        <div class="notice notice--empty">
+          <mat-icon>check_circle</mat-icon>
+          <span>Nothing needs your attention.</span>
+        </div>
+      } @else {
+        @for (item of notifications().items; track item.kind) {
+          <button mat-menu-item class="notice" (click)="openNotification(item.kind)">
+            <mat-icon [attr.data-severity]="item.severity">
+              {{ notificationIcon(item.kind) }}
+            </mat-icon>
+            <span class="notice__body">
+              <span class="notice__title">{{ item.count }} · {{ item.title }}</span>
+              <span class="notice__detail">{{ item.detail }}</span>
+            </span>
+          </button>
+        }
+      }
+    </mat-menu>
+
+    <div class="header__divider" role="presentation"></div>
+
+    <button
+      type="button"
+      class="header__user"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Account menu"
+    >
+      @if (photoUrl(); as url) {
+        <img class="header__avatar header__avatar--photo" [src]="url" alt="" />
+      } @else {
+        <span class="header__avatar" aria-hidden="true">{{ authState.initials() }}</span>
+      }
+      <span class="header__user-meta">
+        <span class="header__user-name">{{ authState.displayName() }}</span>
+        <span class="header__user-role">{{ authState.roles().join(', ') || 'No role' }}</span>
+      </span>
+      <mat-icon class="header__chevron">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <button mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        <span>Profile</span>
+      </button>
+      <!-- Same screen, opened on its Preferences tab. Two menu entries because
+           that is how people look for them, not because they are two pages. -->
+      <button mat-menu-item routerLink="/profile" [queryParams]="{ tab: 'preferences' }">
+        <mat-icon>settings</mat-icon>
+        <span>Preferences</span>
+      </button>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+
+  </div>
+
+</header>

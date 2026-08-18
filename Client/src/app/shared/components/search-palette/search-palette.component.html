@@ -1,0 +1,99 @@
+<div class="palette">
+
+  <div class="palette__field">
+    <mat-icon class="palette__icon">search</mat-icon>
+
+    <input
+      type="text"
+      class="palette__input"
+      [formControl]="term"
+      placeholder="Search parts, requests, orders, receipts, tyres…"
+      aria-label="Search"
+      autocomplete="off"
+      cdkFocusInitial
+      (keydown.arrowdown)="moveDown($event)"
+      (keydown.arrowup)="moveUp($event)"
+      (keydown.enter)="openActive()"
+    />
+
+    <button
+      type="button"
+      class="palette__close"
+      (click)="dialogRef.close()"
+      aria-label="Close search"
+    >
+      <kbd class="palette__kbd">Esc</kbd>
+    </button>
+  </div>
+
+  <!-- Indeterminate rather than a spinner in the results area: the previous
+       results stay readable while the next ones are fetched. -->
+  <div class="palette__progress" aria-hidden="true">
+    @if (searching()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+
+  <div class="palette__body">
+
+    @if (tooShort()) {
+      <p class="palette__message">Keep typing — at least {{ minimumLength }} characters.</p>
+    } @else if (noResults()) {
+      <p class="palette__message">Nothing matches that.</p>
+    } @else if (results()) {
+
+      <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+           nested block rather than on the @else if above. -->
+      @if (results(); as found) {
+
+      @for (group of found.groups; track group.type) {
+        <div class="group">
+          <p class="group__label">
+            {{ group.label }}
+            @if (group.hasMore) {
+              <!-- Said plainly. Five hits with no note reads as "these are all
+                   of them", which would be a lie. -->
+              <span class="group__more">showing first {{ group.hits.length }}</span>
+            }
+          </p>
+
+          @for (hit of group.hits; track hit.id) {
+            <button
+              type="button"
+              class="hit"
+              [class.hit--active]="isActive(hit)"
+              (click)="open(hit)"
+              (mouseenter)="setActive(hit)"
+            >
+              <mat-icon class="hit__icon">{{ icon(hit.type) }}</mat-icon>
+
+              <span class="hit__body">
+                <span class="hit__title">{{ hit.title }}</span>
+                @if (hit.subtitle) {
+                  <span class="hit__subtitle">{{ hit.subtitle }}</span>
+                }
+              </span>
+
+              <span class="hit__type">{{ hit.typeName }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      }
+
+    } @else {
+      <p class="palette__message">
+        Search across parts, purchase requests, orders, goods receipts and tyres.
+      </p>
+    }
+
+  </div>
+
+  <footer class="palette__footer">
+    <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+    <span><kbd>Enter</kbd> to open</span>
+    <span><kbd>Esc</kbd> to close</span>
+  </footer>
+
+</div>

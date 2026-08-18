@@ -1,0 +1,249 @@
+:host {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+
+  height: var(--dms-header-height);
+  padding: 0 var(--dms-space-4);
+
+  background-color: var(--dms-header-bg);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+// -----------------------------------------------------------------------------
+// Mobile navigation trigger — the sidebar becomes a drawer below 1024px.
+// -----------------------------------------------------------------------------
+.header__nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dms-radius-sm);
+
+  background: transparent;
+  color: var(--dms-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+    color: var(--dms-text-primary);
+  }
+
+  @media (max-width: 1024px) {
+    display: inline-flex;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Search
+// -----------------------------------------------------------------------------
+.header__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+
+  width: 100%;
+  max-width: 420px;
+  height: 34px;
+  padding: 0 var(--dms-space-3);
+
+  background-color: var(--dms-surface-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--dms-radius-md);
+  cursor: text;
+
+  transition:
+    border-color var(--dms-duration-fast) var(--dms-ease),
+    background-color var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    border-color: var(--dms-border);
+  }
+
+  // A real focus ring, because this is now a button in the tab order — reaching
+  // search by keyboard should not be invisible.
+  &:focus-visible {
+    background-color: var(--dms-surface);
+    border-color: var(--dms-border-strong);
+    outline: 2px solid var(--dms-focus-ring);
+    outline-offset: 1px;
+  }
+
+  @media (max-width: 640px) {
+    display: none;
+  }
+}
+
+.header__search-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+}
+
+.header__search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+
+  font-family: var(--dms-font-sans);
+  font-size: var(--dms-text-md);
+  // Tertiary, matching the placeholder it replaces: this is a prompt, not a value.
+  color: var(--dms-text-tertiary);
+}
+
+.header__kbd {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-xs);
+
+  background-color: var(--dms-surface);
+  color: var(--dms-text-tertiary);
+  font-family: var(--dms-font-sans);
+  font-size: var(--dms-text-2xs);
+  font-weight: var(--dms-weight-medium);
+  line-height: 1.4;
+}
+
+// -----------------------------------------------------------------------------
+// Actions
+// -----------------------------------------------------------------------------
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+  margin-left: auto;
+}
+
+.header__divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--dms-space-2);
+  background-color: var(--dms-divider);
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+
+  padding: var(--dms-space-1) var(--dms-space-2);
+  border: 0;
+  border-radius: var(--dms-radius-md);
+
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+  }
+}
+
+// Overrides the initials circle when a photo exists. object-fit keeps a
+// non-square photo from stretching inside a round frame.
+.header__avatar--photo {
+  object-fit: cover;
+  background-color: transparent;
+}
+
+.header__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+  border-radius: var(--dms-radius-pill);
+
+  background-color: var(--dms-primary);
+  color: var(--dms-text-on-brand);
+  font-size: var(--dms-text-xs);
+  font-weight: var(--dms-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.header__user-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.3;
+
+  @media (max-width: 860px) {
+    display: none;
+  }
+}
+
+.header__user-name {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  color: var(--dms-text-primary);
+}
+
+.header__user-role {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: var(--dms-text-2xs);
+  color: var(--dms-text-tertiary);
+}
+
+.header__chevron {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+
+  @media (max-width: 860px) {
+    display: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Attention bell
+// -----------------------------------------------------------------------------
+.header__bell {
+  position: relative;
+}
+
+// Sits on the icon rather than beside it, so the header's spacing does not shift
+// the moment something needs attention.
+.header__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: var(--dms-radius-pill);
+
+  background-color: var(--dms-error);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--dms-weight-semibold);
+  line-height: 16px;
+  text-align: center;
+}

@@ -1,0 +1,111 @@
+// Four short rows in practice, so the table is capped rather than stretched.
+.roles-table-container {
+  max-width: 760px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+    &:hover {
+      background-color: var(--dms-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dms-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+    color: var(--dms-text-primary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+}
+
+.dms-table__actions {
+  width: 44px;
+  text-align: right;
+}
+
+.row-chevron {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+}
+
+.role-name {
+  font-weight: var(--dms-weight-medium);
+}
+
+// -----------------------------------------------------------------------------
+// Whether the code actually enforces the role.
+//
+// Deliberately not a red error state: an unrecognised role is not broken, it is
+// unfinished, and colouring it as a fault would push someone to "fix" a row that
+// only a code change can complete.
+// -----------------------------------------------------------------------------
+.recognised,
+.unrecognised {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+  font-size: var(--dms-text-xs);
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.recognised {
+  color: var(--dms-success);
+}
+
+.unrecognised {
+  color: var(--dms-text-tertiary);
+  cursor: help;
+}
+
+.roles-note {
+  max-width: 760px;
+  margin-top: var(--dms-space-4);
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-xs);
+}

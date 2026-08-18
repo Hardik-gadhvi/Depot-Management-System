@@ -1,0 +1,255 @@
+.dash__section {
+  margin-bottom: var(--dms-space-8);
+}
+
+.dash__heading {
+  margin-bottom: var(--dms-space-3);
+  font-size: var(--dms-text-2xs);
+  font-weight: var(--dms-weight-semibold);
+  letter-spacing: var(--dms-tracking-wide);
+  text-transform: uppercase;
+  color: var(--dms-text-tertiary);
+}
+
+// -----------------------------------------------------------------------------
+// Metric tiles
+// auto-fit rather than a fixed column count, so the row reflows cleanly on a
+// laptop without a cascade of breakpoints.
+// -----------------------------------------------------------------------------
+.dash__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--dms-space-4);
+}
+
+.metric {
+  padding: var(--dms-space-4) var(--dms-space-5);
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-lg);
+
+  transition:
+    border-color var(--dms-duration-fast) var(--dms-ease),
+    box-shadow var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    border-color: var(--dms-border-strong);
+    box-shadow: var(--dms-shadow-sm);
+  }
+}
+
+.metric__top {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  margin-bottom: var(--dms-space-3);
+}
+
+.metric__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+  border-radius: var(--dms-radius-sm);
+
+  // Tone-neutral by default; overridden per tone below.
+  background-color: var(--dms-surface-sunken);
+  color: var(--dms-text-secondary);
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.metric__label {
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  color: var(--dms-text-secondary);
+}
+
+// The figure itself, once data arrives. Reserved at the same height as the
+// skeleton so swapping one for the other does not shift the layout.
+.metric__value,
+.metric__value-skeleton {
+  height: 34px;
+}
+
+.metric__value {
+  display: block;
+  font-size: var(--dms-text-3xl);
+  font-weight: var(--dms-weight-semibold);
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  color: var(--dms-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric__value-skeleton {
+  width: 4.5rem;
+}
+
+.metric__hint {
+  margin-top: var(--dms-space-2);
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+}
+
+// Tone applies to the icon chip only. The figure stays neutral so a row of
+// tiles does not turn into a traffic light.
+.metric[data-tone='info'] .metric__icon {
+  background-color: var(--dms-info-bg);
+  color: var(--dms-info);
+}
+
+.metric[data-tone='warning'] .metric__icon {
+  background-color: var(--dms-warning-bg);
+  color: var(--dms-warning);
+}
+
+.metric[data-tone='success'] .metric__icon {
+  background-color: var(--dms-success-bg);
+  color: var(--dms-success);
+}
+
+// -----------------------------------------------------------------------------
+// Panels
+// -----------------------------------------------------------------------------
+.dash__panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--dms-space-4);
+}
+
+.dash__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+}
+
+.dash__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-3);
+
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.dash__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+  color: var(--dms-text-primary);
+}
+
+.dash__panel .dms-empty-state {
+  flex: 1;
+  padding-block: var(--dms-space-10);
+}
+
+// -----------------------------------------------------------------------------
+// Tiles are links now that the figures are real — a count of items needing
+// action should take you to those items, filtered.
+// -----------------------------------------------------------------------------
+a.metric {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+
+  &:hover {
+    text-decoration: none;
+    border-color: var(--dms-border-strong);
+    box-shadow: var(--dms-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dms-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+a.metric--static {
+  cursor: default;
+  pointer-events: none;
+}
+
+.metric[data-tone='error'] .metric__icon {
+  background-color: var(--dms-error-bg);
+  color: var(--dms-error);
+}
+
+// Loading placeholders sized to the content they replace, so the swap does not
+// move anything on the page.
+.metric__label-skeleton { width: 55%; height: 12px; margin-bottom: var(--dms-space-3); }
+.metric__hint-skeleton  { width: 70%; height: 10px; margin-top: var(--dms-space-2); }
+
+.dash__panel-loading {
+  padding: var(--dms-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-3);
+}
+
+.dash__row-skeleton { height: 16px; }
+
+// -----------------------------------------------------------------------------
+// Panel lists
+// -----------------------------------------------------------------------------
+.dash__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--dms-space-2) 0;
+}
+
+.dash__list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+
+  padding: var(--dms-space-3) var(--dms-space-5);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+    text-decoration: none;
+  }
+}
+
+.dash__list-item--static:hover {
+  background-color: transparent;
+}
+
+.dash__list-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-secondary);
+}
+
+.dash__list-meta {
+  margin-left: auto;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+  white-space: nowrap;
+}
+
+.dash__list-qty {
+  margin-left: auto;
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  white-space: nowrap;
+}
+
+.dash__list-qty--bad {
+  color: var(--dms-error);
+}

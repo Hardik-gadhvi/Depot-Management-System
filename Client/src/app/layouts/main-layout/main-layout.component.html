@@ -1,0 +1,37 @@
+<div class="shell" [class.shell--nav-open]="mobileNavOpen()">
+
+  <div class="shell__sidebar">
+    <app-sidebar
+      [collapsed]="collapsed()"
+      (toggleCollapsed)="toggleCollapsed()"
+    />
+  </div>
+
+  <!-- Dismisses the drawer on small screens. Hidden from assistive tech: the
+       drawer is also closable from the keyboard via the navigation itself. -->
+  @if (mobileNavOpen()) {
+    <div
+      class="shell__scrim"
+      (click)="closeMobileNav()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <div class="shell__main">
+    <!-- One indicator for everything in flight — a route transition or any
+         request. Sits above the header so it reads as the application being
+         busy rather than one panel within it. -->
+    @if (loading.isLoading()) {
+      <div class="shell__progress" role="status" aria-live="polite">
+        <span class="dms-visually-hidden">Loading</span>
+      </div>
+    }
+
+    <app-header (openMobileNav)="openMobileNav()" />
+
+    <main class="shell__content" id="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+
+</div>

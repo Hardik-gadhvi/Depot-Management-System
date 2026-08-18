@@ -1,0 +1,170 @@
+<div class="dms-page">
+
+  @if (loading()) {
+    <div class="detail__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading purchase request</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state
+      icon="error_outline"
+      title="Could not load this request"
+      [message]="error()!"
+    >
+      <button mat-stroked-button routerLink="/procurement/requests">
+        Back to requests
+      </button>
+    </app-empty-state>
+  } @else if (request()) {
+
+    <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+         nested block rather than on the @else if above. -->
+    @if (request(); as pr) {
+
+    <header class="dms-page-header detail__header">
+      <div class="detail__identity">
+        <button
+          mat-icon-button
+          class="detail__back"
+          (click)="goBack()"
+          aria-label="Go back"
+        >
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div>
+          <div class="detail__title-row">
+            <h1 class="dms-page-title dms-doc-number">{{ pr.requestNumber }}</h1>
+            <app-status-badge [label]="pr.statusName" [tone]="tone(pr.statusId)" />
+          </div>
+          <p class="dms-page-subtitle">
+            {{ pr.depotName }} · raised by {{ pr.requestedByUserName }}
+          </p>
+        </div>
+      </div>
+
+      <div class="detail__actions">
+        @if (canSubmit()) {
+          <button mat-flat-button color="primary" [disabled]="busy()" (click)="submit()">
+            <mat-icon>send</mat-icon>
+            Submit for approval
+          </button>
+        }
+        @if (canDecide()) {
+          <button mat-stroked-button [disabled]="busy()" (click)="reject()">
+            <mat-icon>close</mat-icon>
+            Reject
+          </button>
+          <button mat-flat-button color="primary" [disabled]="busy()" (click)="approve()">
+            <mat-icon>check</mat-icon>
+            Approve
+          </button>
+        }
+        @if (canRaiseOrder()) {
+          <button
+            mat-flat-button
+            color="primary"
+            [routerLink]="['/procurement/orders/new']"
+            [queryParams]="{ requestId: pr.id }"
+          >
+            <mat-icon>receipt_long</mat-icon>
+            Raise purchase order
+          </button>
+        }
+        @if (canCancel()) {
+          <button mat-stroked-button [disabled]="busy()" (click)="cancel()">
+            Cancel request
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (decisionBlockedReason(); as reason) {
+      <p class="detail__notice">
+        <mat-icon>info</mat-icon>
+        <span>{{ reason }}</span>
+      </p>
+    }
+
+    @if (pr.rejectionReason) {
+      <div class="detail__rejection" role="note">
+        <mat-icon>block</mat-icon>
+        <div>
+          <strong>Rejected</strong>
+          <p>{{ pr.rejectionReason }}</p>
+        </div>
+      </div>
+    }
+
+    <div class="detail__grid">
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">Requested parts</h2>
+          <span class="detail__count">{{ pr.items.length }} lines</span>
+        </header>
+
+        <div class="dms-table-container detail__table">
+          <table class="dms-table">
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col">Description</th>
+                <th scope="col" class="numeric">Quantity</th>
+                <th scope="col">Unit</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of pr.items; track item.id) {
+                <tr>
+                  <td><span class="dms-doc-number">{{ item.partCode }}</span></td>
+                  <td>{{ item.partName }}</td>
+                  <td class="numeric dms-numeric">{{ item.quantity | number: '1.0-2' }}</td>
+                  <td>{{ item.unit }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total</td>
+                <td class="numeric dms-numeric">{{ totalQuantity() | number: '1.0-2' }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="dms-surface detail__panel">
+        <header class="detail__panel-header">
+          <h2 class="detail__panel-title">Timeline</h2>
+        </header>
+
+        <ol class="timeline">
+          @for (event of pr.timeline; track event.label) {
+            <li class="timeline__event">
+              <span class="timeline__marker" aria-hidden="true"></span>
+              <div class="timeline__body">
+                <span class="timeline__label">{{ event.label }}</span>
+                <span class="timeline__meta">
+                  {{ event.occurredAt | date: 'd MMM y, HH:mm' }}
+                  @if (event.byUserName) {
+                    · {{ event.byUserName }}
+                  }
+                </span>
+                @if (event.note) {
+                  <span class="timeline__note">{{ event.note }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+
+    </div>
+
+    }
+
+  }
+
+</div>

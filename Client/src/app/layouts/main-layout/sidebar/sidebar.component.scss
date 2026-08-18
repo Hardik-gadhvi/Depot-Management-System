@@ -1,0 +1,206 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: var(--dms-sidebar-width);
+
+  background-color: var(--dms-sidebar-bg);
+  border-right: 1px solid var(--dms-border);
+
+  transition: width var(--dms-duration-base) var(--dms-ease);
+  overflow: hidden;
+}
+
+.sidebar--collapsed {
+  width: var(--dms-sidebar-width-collapsed);
+}
+
+// -----------------------------------------------------------------------------
+// Brand
+// -----------------------------------------------------------------------------
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  height: var(--dms-header-height);
+  padding: 0 var(--dms-space-4);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.sidebar__brand-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Navigation
+// -----------------------------------------------------------------------------
+.sidebar__nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--dms-space-3) var(--dms-space-3) var(--dms-space-4);
+}
+
+.sidebar__section + .sidebar__section {
+  margin-top: var(--dms-space-5);
+}
+
+.sidebar__section-label {
+  padding: 0 var(--dms-space-3);
+  margin-bottom: var(--dms-space-2);
+
+  font-size: var(--dms-text-2xs);
+  font-weight: var(--dms-weight-semibold);
+  letter-spacing: var(--dms-tracking-wide);
+  text-transform: uppercase;
+  color: var(--dms-text-tertiary);
+  white-space: nowrap;
+}
+
+// Stands in for the section heading when collapsed, so the grouping survives.
+.sidebar__section-rule {
+  height: 1px;
+  margin: 0 var(--dms-space-2) var(--dms-space-2);
+  border: 0;
+  background-color: var(--dms-divider);
+}
+
+.sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar__item,
+.sidebar__collapse {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  width: 100%;
+
+  padding: var(--dms-space-2) var(--dms-space-3);
+  border: 0;
+  border-radius: var(--dms-radius-md);
+
+  background: transparent;
+  color: var(--dms-text-secondary);
+
+  font-family: var(--dms-font-sans);
+  font-size: var(--dms-text-md);
+  font-weight: var(--dms-weight-medium);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition:
+    background-color var(--dms-duration-fast) var(--dms-ease),
+    color var(--dms-duration-fast) var(--dms-ease);
+
+  &:hover {
+    background-color: var(--dms-surface-hover);
+    color: var(--dms-text-primary);
+    text-decoration: none;
+  }
+}
+
+.sidebar__item + .sidebar__item,
+.sidebar__list li + li {
+  margin-top: 2px;
+}
+
+// Active state carries three cues — fill, text weight/colour, and the rail on
+// the left — so it survives both themes and colour-vision differences.
+.sidebar__item--active {
+  position: relative;
+  background-color: var(--dms-primary-subtle);
+  color: var(--dms-primary);
+  font-weight: var(--dms-weight-semibold);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--dms-space-3) * -1);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    border-radius: 0 var(--dms-radius-xs) var(--dms-radius-xs) 0;
+    background-color: var(--dms-primary);
+  }
+
+  &:hover {
+    background-color: var(--dms-primary-muted);
+    color: var(--dms-primary);
+  }
+}
+
+.sidebar__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.sidebar__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// -----------------------------------------------------------------------------
+// Footer
+// -----------------------------------------------------------------------------
+.sidebar__footer {
+  flex-shrink: 0;
+  padding: var(--dms-space-3);
+  border-top: 1px solid var(--dms-border);
+}
+
+.sidebar--collapsed {
+  .sidebar__item,
+  .sidebar__collapse {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sidebar__item--active::before {
+    left: 0;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Not-yet-built items. Dimmed and inert, with a small dot as a second cue so the
+// state is not carried by opacity alone.
+// -----------------------------------------------------------------------------
+.sidebar__item--soon {
+  cursor: default;
+  color: var(--dms-text-tertiary);
+  opacity: 0.65;
+
+  &:hover {
+    background-color: transparent;
+    color: var(--dms-text-tertiary);
+  }
+}
+
+.sidebar__soon-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background-color: var(--dms-border-strong);
+  flex-shrink: 0;
+}

@@ -1,0 +1,166 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">{{ greeting }}, {{ authState.displayName() }}</h1>
+      <p class="dms-page-subtitle">
+        Here is what needs your attention across the depot today.
+      </p>
+    </div>
+
+    @if (canRaiseRequest()) {
+      <button mat-flat-button color="primary" routerLink="/procurement/requests/new">
+        <mat-icon>add</mat-icon>
+        New purchase request
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load the dashboard" [message]="error()!">
+      <button mat-stroked-button (click)="reload()">Try again</button>
+    </app-empty-state>
+  } @else {
+
+    <section class="dash__section" aria-labelledby="procurement-heading">
+      <h2 class="dash__heading" id="procurement-heading">Procurement</h2>
+
+      <div class="dash__metrics">
+        @if (loading()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <article class="metric">
+              <div class="dms-skeleton metric__label-skeleton"></div>
+              <div class="dms-skeleton metric__value-skeleton"></div>
+              <div class="dms-skeleton metric__hint-skeleton"></div>
+            </article>
+          }
+        } @else {
+          @for (tile of procurementTiles(); track tile.label) {
+            <a
+              class="metric"
+              [attr.data-tone]="tile.tone"
+              [routerLink]="tile.link"
+              [queryParams]="tile.queryParams"
+              [class.metric--static]="!tile.link"
+            >
+              <div class="metric__top">
+                <span class="metric__icon"><mat-icon>{{ tile.icon }}</mat-icon></span>
+                <span class="metric__label">{{ tile.label }}</span>
+              </div>
+              <span class="metric__value">{{ tile.value | number }}</span>
+              <p class="metric__hint">{{ tile.hint }}</p>
+            </a>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="dash__section" aria-labelledby="inventory-heading">
+      <h2 class="dash__heading" id="inventory-heading">Inventory</h2>
+
+      <div class="dash__metrics">
+        @if (loading()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <article class="metric">
+              <div class="dms-skeleton metric__label-skeleton"></div>
+              <div class="dms-skeleton metric__value-skeleton"></div>
+              <div class="dms-skeleton metric__hint-skeleton"></div>
+            </article>
+          }
+        } @else {
+          @for (tile of inventoryTiles(); track tile.label) {
+            <a
+              class="metric"
+              [attr.data-tone]="tile.tone"
+              [routerLink]="tile.link"
+              [queryParams]="tile.queryParams"
+            >
+              <div class="metric__top">
+                <span class="metric__icon"><mat-icon>{{ tile.icon }}</mat-icon></span>
+                <span class="metric__label">{{ tile.label }}</span>
+              </div>
+              <span class="metric__value">{{ tile.value | number }}</span>
+              <p class="metric__hint">{{ tile.hint }}</p>
+            </a>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="dash__panels">
+
+      <div class="dms-surface dash__panel">
+        <header class="dash__panel-header">
+          <h2 class="dash__panel-title">Recent purchase requests</h2>
+          <a mat-button routerLink="/procurement/requests">View all</a>
+        </header>
+
+        @if (loading()) {
+          <div class="dash__panel-loading">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="dms-skeleton dash__row-skeleton"></div>
+            }
+          </div>
+        } @else if (summary()!.recentRequests.length === 0) {
+          <app-empty-state
+            icon="description"
+            title="No purchase requests yet"
+            message="Requests raised at this depot will appear here, newest first."
+          />
+        } @else {
+          <ul class="dash__list">
+            @for (request of summary()!.recentRequests; track request.id) {
+              <li>
+                <a class="dash__list-item" [routerLink]="['/procurement/requests', request.id]">
+                  <span class="dms-doc-number">{{ request.requestNumber }}</span>
+                  <app-status-badge [label]="request.statusName" [tone]="tone(request.statusId)" />
+                  <span class="dash__list-meta">{{ request.createdAt | date: 'd MMM' }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="dms-surface dash__panel">
+        <header class="dash__panel-header">
+          <h2 class="dash__panel-title">Stock alerts</h2>
+          <a mat-button routerLink="/inventory/stock">View all</a>
+        </header>
+
+        @if (loading()) {
+          <div class="dash__panel-loading">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="dms-skeleton dash__row-skeleton"></div>
+            }
+          </div>
+        } @else if (summary()!.stockAlerts.length === 0) {
+          <app-empty-state
+            icon="check_circle"
+            title="Nothing needs attention"
+            message="Parts that fall to or below their reorder level will be listed here."
+          />
+        } @else {
+          <ul class="dash__list">
+            @for (alert of summary()!.stockAlerts; track alert.id) {
+              <li>
+                <div class="dash__list-item dash__list-item--static">
+                  <span class="dms-doc-number">{{ alert.partCode }}</span>
+                  <span class="dash__list-name">{{ alert.partName }}</span>
+                  <span
+                    class="dash__list-qty dms-numeric"
+                    [class.dash__list-qty--bad]="alert.availableQuantity <= 0"
+                  >
+                    {{ alert.availableQuantity | number: '1.0-2' }} {{ alert.unit }}
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+    </section>
+  }
+
+</div>

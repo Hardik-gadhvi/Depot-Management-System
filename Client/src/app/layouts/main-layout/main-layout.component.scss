@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--dms-bg);
+}
+
+// -----------------------------------------------------------------------------
+// Sidebar
+// Desktop: in flow, shrinks the content well.
+// Tablet and below: a fixed drawer over the content, so the working area is
+// never squeezed on a narrow screen.
+// -----------------------------------------------------------------------------
+.shell__sidebar {
+  flex-shrink: 0;
+  height: 100%;
+  z-index: var(--dms-z-sidebar);
+}
+
+@media (max-width: 1024px) {
+  .shell__sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+
+    transform: translateX(-100%);
+    transition: transform var(--dms-duration-base) var(--dms-ease);
+    box-shadow: var(--dms-shadow-lg);
+  }
+
+  .shell--nav-open .shell__sidebar {
+    transform: translateX(0);
+  }
+}
+
+.shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--dms-z-sidebar) - 1);
+  background-color: rgba(16, 24, 40, 0.45);
+  animation: shell-scrim-in var(--dms-duration-base) var(--dms-ease);
+
+  @media (min-width: 1025px) {
+    display: none;
+  }
+}
+
+@keyframes shell-scrim-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// -----------------------------------------------------------------------------
+// Main column
+// -----------------------------------------------------------------------------
+.shell__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+// Only this element scrolls. The header and sidebar stay put, which is what
+// makes a long ledger table feel anchored rather than adrift.
+.shell__content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  // The router places content here; suppress the outline from the
+  // tabindex="-1" that exists purely as a skip-link target.
+  &:focus {
+    outline: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Progress indicator
+// A 2px indeterminate bar pinned to the top of the main column. Deliberately
+// thin and quiet: it should register peripherally while the user reads, not
+// pull attention the way a spinner over the content does.
+// -----------------------------------------------------------------------------
+.shell__progress {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: calc(var(--dms-z-header) + 1);
+
+  height: 2px;
+  overflow: hidden;
+  background-color: var(--dms-primary-subtle);
+}
+
+.shell__progress::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: var(--dms-radius-pill);
+  background-color: var(--dms-primary);
+  animation: shell-progress 1.1s var(--dms-ease) infinite;
+}
+
+@keyframes shell-progress {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+// The bar is positioned against this column, so it needs a containing block.
+.shell__main {
+  position: relative;
+}
+
+// Reduced motion gets a static bar rather than a travelling one — still a
+// visible "busy" state, without the movement.
+@media (prefers-reduced-motion: reduce) {
+  .shell__progress::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}

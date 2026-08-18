@@ -1,0 +1,123 @@
+@use '../../procurement/procurement-table.scss';
+
+.issue {
+  max-width: 1040px;
+}
+
+.issue__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-12);
+}
+
+.issue__panel {
+  margin-bottom: var(--dms-space-4);
+}
+
+.issue__header-fields {
+  display: flex;
+  gap: var(--dms-space-4);
+  padding: var(--dms-space-5) var(--dms-space-5) var(--dms-space-2);
+  flex-wrap: wrap;
+  // The reason field carries a hint and the depot field does not, so they are
+  // top-aligned rather than stretched to a common height.
+  align-items: flex-start;
+}
+
+.issue__depot {
+  flex: 0 0 300px;
+}
+
+.issue__reason {
+  flex: 1 1 340px;
+}
+
+.issue__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.issue__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.issue__table {
+  border: 0;
+  border-radius: 0;
+}
+
+.line__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+.issue__input-col {
+  width: 150px;
+  text-align: right;
+}
+
+.issue__qty {
+  width: 120px;
+
+  input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Editable rows need more height than read-only ones.
+.dms-table tbody td {
+  height: 62px;
+}
+
+.remaining {
+  color: var(--dms-text-secondary);
+}
+
+// Taking a part to zero is legal but worth flagging before it is committed —
+// it is the line that will turn the stock overview amber.
+.remaining--zero {
+  color: var(--dms-warning);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.issue__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+
+  margin-bottom: var(--dms-space-4);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  border: 1px solid var(--dms-info-border);
+  border-radius: var(--dms-radius-md);
+
+  background-color: var(--dms-info-bg);
+  color: var(--dms-text-secondary);
+  font-size: var(--dms-text-sm);
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--dms-info);
+  }
+}
+
+.issue__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+}
+
+.issue__summary {
+  margin-right: auto;
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-tertiary);
+}

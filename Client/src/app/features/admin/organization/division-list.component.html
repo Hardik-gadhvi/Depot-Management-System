@@ -1,0 +1,64 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Divisions</h1>
+      <p class="dms-page-subtitle">
+        The top level of the organisation. Every depot belongs to one.
+      </p>
+    </div>
+
+    @if (canCreate()) {
+      <button mat-flat-button color="primary" [disabled]="busy()" (click)="addDivision()">
+        <mat-icon>add</mat-icon>
+        Add division
+      </button>
+    }
+  </header>
+
+  <div class="dms-table-container org-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="5" [columns]="4" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load divisions" [message]="error()!" />
+    } @else if (divisions().length === 0) {
+      <app-empty-state
+        icon="account_balance"
+        title="No divisions yet"
+        message="A division is the first thing to create — depots, and everything under them, hang off one."
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">Code</th>
+            <th scope="col">Name</th>
+            <th scope="col" class="numeric">Depots</th>
+            <th scope="col" class="dms-table__actions"><span class="dms-visually-hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (division of divisions(); track division.id) {
+            <tr (click)="openDepots(division)" tabindex="0" (keydown.enter)="openDepots(division)">
+              <td><span class="dms-doc-number">{{ division.code }}</span></td>
+              <td>{{ division.name }}</td>
+              <td class="numeric">
+                @if (depotCount(division) > 0) {
+                  <span class="dms-numeric">{{ depotCount(division) }}</span>
+                } @else {
+                  <!-- A division with no depots cannot receive or issue anything,
+                       which is worth saying rather than rendering as a bare zero. -->
+                  <span class="org-empty">No depots</span>
+                }
+              </td>
+              <td class="dms-table__actions">
+                <mat-icon class="row-chevron">chevron_right</mat-icon>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+</div>

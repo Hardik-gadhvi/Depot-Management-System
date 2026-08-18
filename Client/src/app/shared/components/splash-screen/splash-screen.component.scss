@@ -1,0 +1,29 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dms-z-splash);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: var(--dms-bg);
+
+  // The overlay itself never animates in — it is already there on first paint.
+  // Only the exit is animated.
+  opacity: 1;
+  transition:
+    opacity var(--dms-duration-slow) var(--dms-ease),
+    visibility var(--dms-duration-slow) var(--dms-ease);
+}
+
+.splash--leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash__logo {
+  // A hair above centre reads as more deliberate than dead centre.
+  transform: translateY(-4%);
+}

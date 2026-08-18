@@ -1,0 +1,78 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Parts</h1>
+      <p class="dms-page-subtitle">The catalogue of parts available across depots.</p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Part code or name" />
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="8" [columns]="4" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load parts" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="settings_input_component"
+        title="No parts found"
+        [message]="hasFilters() ? 'Nothing matches that search.' : 'No parts have been added yet.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('code')" [class.sort--active]="isSorted('code')">
+                Code <mat-icon>{{ sortIcon('code') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">
+              <button class="sort" type="button" (click)="sortBy('name')" [class.sort--active]="isSorted('name')">
+                Description <mat-icon>{{ sortIcon('name') }}</mat-icon>
+              </button>
+            </th>
+            <th scope="col">Unit</th>
+            <th scope="col" class="numeric">Reorder level</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (part of page().items; track part.id) {
+            <tr>
+              <td><span class="dms-doc-number">{{ part.partCode }}</span></td>
+              <td>{{ part.partName }}</td>
+              <td class="muted">{{ part.unit }}</td>
+              <td class="numeric dms-numeric">
+                @if (part.reorderLevel > 0) {
+                  {{ part.reorderLevel | number: '1.0-2' }}
+                } @else {
+                  <span class="muted">Not tracked</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

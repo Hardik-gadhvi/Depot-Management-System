@@ -1,0 +1,72 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Purchase orders</h1>
+      <p class="dms-page-subtitle">
+        Orders raised against approved requests, newest first.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Order number" />
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="6" [columns]="5" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load purchase orders" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="receipt_long"
+        title="No purchase orders found"
+        [message]="hasFilters()
+          ? 'Nothing matches that search.'
+          : 'Approve a purchase request, then raise an order against it.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Raised</th>
+            <th scope="col" class="numeric">Subtotal</th>
+            <th scope="col" class="numeric">GST</th>
+            <th scope="col" class="numeric">Total</th>
+            <th scope="col" class="dms-table__actions"><span class="dms-visually-hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of page().items; track order.id) {
+            <tr (click)="open(order)" tabindex="0" (keydown.enter)="open(order)">
+              <td><span class="dms-doc-number">{{ order.orderNumber }}</span></td>
+              <td>{{ order.createdAt | date: 'd MMM y, HH:mm' }}</td>
+              <td class="numeric dms-numeric">{{ order.subTotal | number: '1.2-2' }}</td>
+              <td class="numeric dms-numeric muted">{{ order.gstAmount | number: '1.2-2' }}</td>
+              <td class="numeric dms-numeric strong">{{ order.totalAmount | number: '1.2-2' }}</td>
+              <td class="dms-table__actions"><mat-icon class="row-chevron">chevron_right</mat-icon></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

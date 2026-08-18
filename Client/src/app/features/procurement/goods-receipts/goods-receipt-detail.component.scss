@@ -1,0 +1,72 @@
+@use '../procurement-table.scss';
+
+.grn {
+  max-width: 1000px;
+}
+
+.grn__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-16);
+}
+
+.grn__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+  min-width: 0;
+}
+
+.grn__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+}
+
+// Informational rather than a warning: nothing is wrong, the record is simply
+// final. An amber tone here would suggest a problem that does not exist.
+.grn__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+
+  margin-bottom: var(--dms-space-5);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  border: 1px solid var(--dms-info-border);
+  border-radius: var(--dms-radius-md);
+
+  background-color: var(--dms-info-bg);
+  color: var(--dms-text-secondary);
+  font-size: var(--dms-text-sm);
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--dms-info);
+  }
+}
+
+.grn__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.grn__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.grn__count {
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+}
+
+.grn__table {
+  border: 0;
+  border-radius: 0;
+}

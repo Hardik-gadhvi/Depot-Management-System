@@ -1,0 +1,91 @@
+# Local stack: Angular -> API -> PostgreSQL + Redis.
+#
+# Every credential comes from the environment with a development-only default,
+# so nothing secret is committed and a real deployment overrides them. Copy
+# .env.example to .env to change them.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dms-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-DMS}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # The API waits on this rather than on the container merely existing —
+      # Postgres accepts connections some seconds after the process starts.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-DMS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: dms-redis
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      # Solution root: the API needs Core, Application and Infrastructure too.
+      context: .
+      dockerfile: API/Dockerfile
+    container_name: dms-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;Port=5432;Database=${POSTGRES_DB:-DMS};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};
+      ConnectionStrings__Redis: redis:6379
+      Jwt__Key: ${JWT_KEY:?JWT_KEY must be set - generate at least 32 bytes}
+      Jwt__Issuer: DMS.API
+      Jwt__Audience: DMS.Client
+      # Client and API share an origin behind nginx, so the refresh cookie can be
+      # Strict here rather than the None that local development needs.
+      Auth__RefreshCookie__SameSite: Strict
+      Auth__RefreshCookie__Secure: "true"
+      Cors__AllowedOrigins__0: ${CLIENT_ORIGIN:-http://localhost:8080}
+      Seed__Enabled: ${SEED_ENABLED:-true}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-admin@dms.local}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-Admin@12345}
+    volumes:
+      - api-logs:/app/logs
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./Client
+      dockerfile: Dockerfile
+    container_name: dms-client
+    depends_on:
+      - api
+    ports:
+      - "${CLIENT_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  api-logs:

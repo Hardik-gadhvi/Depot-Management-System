@@ -1,0 +1,248 @@
+// =============================================================================
+// DMS Design Tokens
+// -----------------------------------------------------------------------------
+// The single source of truth for colour, space, radius, elevation and motion.
+// Everything else in the application — our own components and the Angular
+// Material overrides alike — reads from these custom properties. No component
+// stylesheet should ever contain a raw hex value.
+//
+// Theming works by redefining a small set of these properties under
+// [data-theme='dark']; every consumer picks the change up for free.
+// =============================================================================
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Brand ramp — an industrial teal-blue. Deliberately desaturated: this is an
+  // instrument panel that operators read for hours, not a marketing page.
+  // Used ONLY for interactive affordances, never for decoration.
+  // ---------------------------------------------------------------------------
+  --dms-brand-50:  #ecf6fa;
+  --dms-brand-100: #d0e9f2;
+  --dms-brand-200: #a3d3e6;
+  --dms-brand-300: #6fb6d2;
+  --dms-brand-400: #3e93b4;
+  --dms-brand-500: #0f6c8c;
+  --dms-brand-600: #0c5872;
+  --dms-brand-700: #094559;
+  --dms-brand-800: #073545;
+  --dms-brand-900: #05262f;
+
+  // ---------------------------------------------------------------------------
+  // Neutral ramp — slate, very slightly cool. Carries almost the whole UI.
+  // ---------------------------------------------------------------------------
+  --dms-neutral-0:   #ffffff;
+  --dms-neutral-25:  #fbfcfd;
+  --dms-neutral-50:  #f7f8fa;
+  --dms-neutral-100: #f1f3f6;
+  --dms-neutral-200: #e3e7ed;
+  --dms-neutral-300: #cdd4de;
+  --dms-neutral-400: #a3adbd;
+  --dms-neutral-500: #8a94a6;
+  --dms-neutral-600: #5a6474;
+  --dms-neutral-700: #3d4655;
+  --dms-neutral-800: #252d3a;
+  --dms-neutral-900: #101828;
+  --dms-neutral-950: #0d1117;
+
+  // ---------------------------------------------------------------------------
+  // Semantic roles. Components reference these, never the ramps above, so a
+  // theme change is a single-file edit.
+  // ---------------------------------------------------------------------------
+  --dms-bg:              var(--dms-neutral-50);
+  --dms-surface:         var(--dms-neutral-0);
+  --dms-surface-sunken:  var(--dms-neutral-100);
+  --dms-surface-hover:   var(--dms-neutral-50);
+  --dms-surface-overlay: var(--dms-neutral-0);
+
+  --dms-sidebar-bg:      var(--dms-neutral-0);
+  --dms-header-bg:       var(--dms-neutral-0);
+
+  --dms-border:          var(--dms-neutral-200);
+  --dms-border-strong:   var(--dms-neutral-300);
+  --dms-divider:         var(--dms-neutral-200);
+
+  --dms-text-primary:    var(--dms-neutral-900);
+  --dms-text-secondary:  var(--dms-neutral-600);
+  --dms-text-tertiary:   var(--dms-neutral-500);
+  --dms-text-inverse:    var(--dms-neutral-0);
+  --dms-text-on-brand:   #ffffff;
+
+  --dms-primary:         var(--dms-brand-500);
+  --dms-primary-hover:   var(--dms-brand-600);
+  --dms-primary-active:  var(--dms-brand-700);
+  --dms-primary-subtle:  var(--dms-brand-50);
+  --dms-primary-muted:   var(--dms-brand-100);
+
+  --dms-focus-ring:      var(--dms-brand-400);
+
+  // ---------------------------------------------------------------------------
+  // Status. Status is the loudest signal on any procurement screen, so each
+  // role gets a matched foreground / background / border triplet for badges.
+  // ---------------------------------------------------------------------------
+  --dms-success:        #0e7c55;
+  --dms-success-bg:     #e6f4ee;
+  --dms-success-border: #a8d9c4;
+
+  --dms-warning:        #b45309;
+  --dms-warning-bg:     #fef3e2;
+  --dms-warning-border: #f2cf9c;
+
+  --dms-error:          #b42318;
+  --dms-error-bg:       #fee9e7;
+  --dms-error-border:   #f3b5ae;
+
+  --dms-info:           #175cd3;
+  --dms-info-bg:        #e8f0fe;
+  --dms-info-border:    #b3ccf7;
+
+  --dms-neutral-status:        var(--dms-neutral-600);
+  --dms-neutral-status-bg:     var(--dms-neutral-100);
+  --dms-neutral-status-border: var(--dms-neutral-300);
+
+  // ---------------------------------------------------------------------------
+  // Typography. Inter for UI, JetBrains Mono for document numbers (PR-000123)
+  // where character-level accuracy matters more than prose readability.
+  // ---------------------------------------------------------------------------
+  --dms-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --dms-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --dms-text-2xs: 0.6875rem; // 11px — table micro-labels
+  --dms-text-xs:  0.75rem;   // 12px — captions, helper text
+  --dms-text-sm:  0.8125rem; // 13px — table cells, dense UI
+  --dms-text-md:  0.875rem;  // 14px — body default
+  --dms-text-lg:  1rem;      // 16px — emphasised body
+  --dms-text-xl:  1.25rem;   // 20px — card / section titles
+  --dms-text-2xl: 1.5rem;    // 24px — page titles
+  --dms-text-3xl: 2rem;      // 32px — metric figures
+
+  --dms-weight-regular:  400;
+  --dms-weight-medium:   500;
+  --dms-weight-semibold: 600;
+
+  --dms-leading-tight:  1.25;
+  --dms-leading-normal: 1.5;
+  --dms-leading-relaxed: 1.65;
+
+  --dms-tracking-tight: -0.011em;
+  --dms-tracking-wide:  0.04em;
+
+  // ---------------------------------------------------------------------------
+  // Space — 4px base.
+  // ---------------------------------------------------------------------------
+  --dms-space-1:  0.25rem;  //  4
+  --dms-space-2:  0.5rem;   //  8
+  --dms-space-3:  0.75rem;  // 12
+  --dms-space-4:  1rem;     // 16
+  --dms-space-5:  1.25rem;  // 20
+  --dms-space-6:  1.5rem;   // 24
+  --dms-space-8:  2rem;     // 32
+  --dms-space-10: 2.5rem;   // 40
+  --dms-space-12: 3rem;     // 48
+  --dms-space-16: 4rem;     // 64
+
+  // ---------------------------------------------------------------------------
+  // Radius — restrained. Nothing above 8px except pills.
+  // ---------------------------------------------------------------------------
+  --dms-radius-xs:   3px;
+  --dms-radius-sm:   4px;
+  --dms-radius-md:   6px;
+  --dms-radius-lg:   8px;
+  --dms-radius-pill: 999px;
+
+  // ---------------------------------------------------------------------------
+  // Elevation — three levels, low alpha. No coloured glows.
+  // ---------------------------------------------------------------------------
+  --dms-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --dms-shadow-md: 0 2px 4px -1px rgba(16, 24, 40, 0.06),
+                   0 4px 12px -2px rgba(16, 24, 40, 0.08);
+  --dms-shadow-lg: 0 4px 8px -2px rgba(16, 24, 40, 0.08),
+                   0 12px 32px -4px rgba(16, 24, 40, 0.12);
+
+  // ---------------------------------------------------------------------------
+  // Motion. Every duration is short enough to feel instant; the easing curve
+  // decelerates hard so movement settles rather than drifts.
+  // ---------------------------------------------------------------------------
+  --dms-ease:          cubic-bezier(0.2, 0, 0, 1);
+  --dms-ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --dms-duration-fast: 120ms;
+  --dms-duration-base: 180ms;
+  --dms-duration-slow: 260ms;
+
+  // ---------------------------------------------------------------------------
+  // Layout constants — shared between the shell component and its children.
+  // ---------------------------------------------------------------------------
+  --dms-header-height:        56px;
+  --dms-sidebar-width:        260px;
+  --dms-sidebar-width-collapsed: 64px;
+  --dms-content-max-width:    1440px;
+
+  --dms-z-header:  100;
+  --dms-z-sidebar: 90;
+  --dms-z-overlay: 1000;
+  --dms-z-splash:  2000;
+}
+
+// =============================================================================
+// Dark theme
+// -----------------------------------------------------------------------------
+// Only the semantic roles are redefined. The ramps stay put, so the two themes
+// cannot drift apart.
+// =============================================================================
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --dms-bg:              var(--dms-neutral-950);
+  --dms-surface:         #151b23;
+  --dms-surface-sunken:  #10161d;
+  --dms-surface-hover:   #1c242e;
+  --dms-surface-overlay: #1c242e;
+
+  --dms-sidebar-bg:      #11171f;
+  --dms-header-bg:       #151b23;
+
+  --dms-border:          #262f3b;
+  --dms-border-strong:   #38434f;
+  --dms-divider:         #212a34;
+
+  --dms-text-primary:    #e6eaf0;
+  --dms-text-secondary:  #9aa6b8;
+  --dms-text-tertiary:   #6f7d91;
+  --dms-text-inverse:    var(--dms-neutral-900);
+
+  // The 500 brand tone is too dark to read on a dark surface; step up the ramp.
+  --dms-primary:         var(--dms-brand-300);
+  --dms-primary-hover:   var(--dms-brand-200);
+  --dms-primary-active:  var(--dms-brand-100);
+  --dms-primary-subtle:  rgba(111, 182, 210, 0.12);
+  --dms-primary-muted:   rgba(111, 182, 210, 0.22);
+  --dms-text-on-brand:   #05262f;
+
+  --dms-focus-ring:      var(--dms-brand-300);
+
+  --dms-success:        #3ecf8e;
+  --dms-success-bg:     rgba(62, 207, 142, 0.12);
+  --dms-success-border: rgba(62, 207, 142, 0.32);
+
+  --dms-warning:        #f5b544;
+  --dms-warning-bg:     rgba(245, 181, 68, 0.12);
+  --dms-warning-border: rgba(245, 181, 68, 0.32);
+
+  --dms-error:          #ff6b5e;
+  --dms-error-bg:       rgba(255, 107, 94, 0.12);
+  --dms-error-border:   rgba(255, 107, 94, 0.32);
+
+  --dms-info:           #6ba5f7;
+  --dms-info-bg:        rgba(107, 165, 247, 0.12);
+  --dms-info-border:    rgba(107, 165, 247, 0.32);
+
+  --dms-neutral-status:        var(--dms-neutral-400);
+  --dms-neutral-status-bg:     rgba(163, 173, 189, 0.12);
+  --dms-neutral-status-border: rgba(163, 173, 189, 0.28);
+
+  // Shadows carry less weight on dark surfaces; borders do the separating.
+  --dms-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --dms-shadow-md: 0 2px 4px -1px rgba(0, 0, 0, 0.36),
+                   0 4px 12px -2px rgba(0, 0, 0, 0.44);
+  --dms-shadow-lg: 0 4px 8px -2px rgba(0, 0, 0, 0.4),
+                   0 12px 32px -4px rgba(0, 0, 0, 0.5);
+}

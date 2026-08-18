@@ -1,0 +1,130 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Stock ledger</h1>
+      <p class="dms-page-subtitle">
+        Every movement that produced the current balances, newest first.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="search" placeholder="Part code or name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [formControl]="depotId" (selectionChange)="onDepotChange($event.value)">
+        <mat-option [value]="null">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Movement</mat-label>
+      <mat-select [formControl]="movementType" (selectionChange)="onTypeChange($event.value)">
+        <mat-option [value]="null">All movements</mat-option>
+        @for (type of types; track type.value) {
+          <mat-option [value]="type.value">{{ type.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (hasFilters()) {
+      <button mat-button (click)="clearFilters()">
+        <mat-icon>close</mat-icon>
+        Clear
+      </button>
+    }
+  </div>
+
+  <div class="dms-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="8" [columns]="6" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load the ledger" [message]="error()!" />
+    } @else if (page().items.length === 0) {
+      <app-empty-state
+        icon="account_tree"
+        title="No movements found"
+        [message]="isPartScoped()
+          ? 'This part has no recorded movements at the selected depot.'
+          : hasFilters()
+            ? 'Nothing matches these filters.'
+            : 'Movements appear here as goods are received and issued.'"
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Part</th>
+            <th scope="col">Depot</th>
+            <th scope="col">Movement</th>
+            <th scope="col" class="numeric">Change</th>
+            <th scope="col" class="numeric">Balance after</th>
+            <th scope="col">Source</th>
+            <th scope="col">By</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movement of page().items; track movement.id) {
+            <tr>
+              <td class="nowrap">{{ movement.actionDate | date: 'd MMM y, HH:mm' }}</td>
+              <td>
+                <span class="dms-doc-number">{{ movement.partCode }}</span>
+                <span class="line__name">{{ movement.partName }}</span>
+              </td>
+              <td class="muted">{{ movement.depotName }}</td>
+              <td>
+                <app-status-badge
+                  [label]="movement.transactionType"
+                  [tone]="typeTone(movement.transactionType)"
+                />
+                @if (movement.reason) {
+                  <span class="reason" [matTooltip]="movement.reason">{{ movement.reason }}</span>
+                }
+              </td>
+              <td class="numeric dms-numeric change" [attr.data-tone]="toneFor(movement)">
+                {{ signed(movement.quantityChanged) }}{{ movement.quantityChanged | number: '1.0-2' }}
+                <span class="unit">{{ movement.unit }}</span>
+              </td>
+              <!-- The running balance is what makes the ledger self-verifying:
+                   replaying the movements must land on the stock figure. -->
+              <td class="numeric dms-numeric strong">{{ movement.balanceAfter | number: '1.0-2' }}</td>
+              <td>
+                @if (movement.sourceDocumentId && movement.sourceDocumentNumber) {
+                  <a
+                    class="dms-doc-number"
+                    [routerLink]="['/procurement/grn', movement.sourceDocumentId]"
+                  >{{ movement.sourceDocumentNumber }}</a>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+              <td class="muted nowrap">{{ movement.actionByUserName ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (!loading() && page().totalCount > 0) {
+    <mat-paginator
+      [length]="page().totalCount"
+      [pageSize]="page().pageSize"
+      [pageIndex]="page().pageNumber - 1"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+
+</div>

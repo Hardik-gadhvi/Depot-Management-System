@@ -1,0 +1,25 @@
+# Build artefacts — always rebuilt in the image, and copying them in busts the
+# layer cache on every change.
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Local tooling and IDE state
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+
+# Never ship these
+**/appsettings.Development.json
+**/logs/
+**/.env
+**/*.pfx
+**/*.key
+
+**/.git/
+**/.gitignore
+**/Dockerfile
+**/docker-compose*.yml

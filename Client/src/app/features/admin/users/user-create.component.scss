@@ -1,0 +1,53 @@
+.create {
+  max-width: 760px;
+}
+
+.create__panel {
+  margin-bottom: var(--dms-space-4);
+}
+
+.create__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.create__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.create__panel-body {
+  padding: var(--dms-space-5) var(--dms-space-5) var(--dms-space-1);
+}
+
+.create__row {
+  display: flex;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+  // Fields in this row differ in height once a hint or error appears under one
+  // of them.
+  align-items: flex-start;
+
+  mat-form-field {
+    flex: 1 1 260px;
+    min-width: 220px;
+  }
+}
+
+// Wide enough to read a generated password without wrapping, but not so wide it
+// implies a longer value is expected.
+.create__password {
+  width: 100%;
+  max-width: 420px;
+}
+
+.create__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dms-space-2);
+  padding-top: var(--dms-space-2);
+}

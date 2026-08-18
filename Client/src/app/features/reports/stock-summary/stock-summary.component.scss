@@ -1,0 +1,104 @@
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-4);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__select {
+  flex: 0 0 200px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+  }
+
+  tbody tr:hover {
+    background-color: var(--dms-surface-hover);
+  }
+
+  // The totals line is part of the table, not another row of it — same weight as
+  // a heading, so the eye does not read it as one more depot.
+  tfoot td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-top: 1px solid var(--dms-border);
+    background-color: var(--dms-surface-sunken);
+    font-weight: var(--dms-weight-semibold);
+  }
+
+  // Qualified by element, not left as a bare class.
+  //
+  // Angular's emulated encapsulation appends an attribute to every compound
+  // selector, so `.dms-table .numeric` and `.dms-table thead th` both reach four
+  // in the class/attribute column and the element count breaks the tie — the
+  // element rule wins and the utility silently does nothing. In unencapsulated
+  // CSS the class would have won, which is exactly why this looked correct.
+  thead th.numeric,
+  tbody td.numeric,
+  tfoot td.numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-tertiary);
+  }
+}
+
+.group {
+  font-weight: var(--dms-weight-medium);
+}
+
+// -----------------------------------------------------------------------------
+// A count that leads somewhere.
+//
+// Underlined on hover only: a table of figures where every number is permanently
+// blue reads as decoration, and the numbers stop being the thing you see.
+// -----------------------------------------------------------------------------
+.count-link {
+  color: var(--dms-text-primary);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--dms-border-strong);
+
+  &:hover {
+    border-bottom-style: solid;
+    border-bottom-color: currentColor;
+  }
+}
+
+.count-link--warning {
+  color: var(--dms-warning);
+}
+
+.count-link--error {
+  color: var(--dms-error);
+  font-weight: var(--dms-weight-semibold);
+}

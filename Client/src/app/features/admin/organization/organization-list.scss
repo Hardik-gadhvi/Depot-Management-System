@@ -1,0 +1,118 @@
+// Shared by the divisions and depots lists. They are the same table with
+// different columns, and giving them one stylesheet is what stops the two
+// drifting into looking like screens from different applications.
+
+.filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__select {
+  flex: 0 0 240px;
+}
+
+// Both lists are short and unpaged, so the container is capped rather than left
+// to stretch a handful of rows across a wide screen.
+.org-table-container {
+  max-width: 820px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+    &:hover {
+      background-color: var(--dms-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dms-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  // Depot rows lead nowhere — there is no depot detail screen — so they do not
+  // pretend to be clickable.
+  tbody tr.org-row--static {
+    cursor: default;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+    color: var(--dms-text-primary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Qualified by element, not left as a bare class.
+  //
+  // Angular's emulated encapsulation appends an attribute to every compound
+  // selector, so `.dms-table .numeric` and `.dms-table thead th` both reach four
+  // in the class/attribute column and the element count breaks the tie — the
+  // element rule wins and the utility silently does nothing. In unencapsulated
+  // CSS the class would have won, which is exactly why this looked correct.
+  thead th.numeric,
+  tbody td.numeric,
+  tfoot td.numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+}
+
+.dms-table__actions {
+  width: 44px;
+  text-align: right;
+}
+
+.row-chevron {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+}
+
+// "No depots" in the count column: a fact, not a number, so it is not set in
+// the tabular figures the real counts use.
+.org-empty {
+  color: var(--dms-text-tertiary);
+  font-size: var(--dms-text-xs);
+}

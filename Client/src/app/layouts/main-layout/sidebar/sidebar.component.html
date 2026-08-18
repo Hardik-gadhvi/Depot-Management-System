@@ -1,0 +1,76 @@
+<aside class="sidebar" [class.sidebar--collapsed]="collapsed()">
+
+  <div class="sidebar__brand">
+    <a routerLink="/dashboard" class="sidebar__brand-link" aria-label="DMS home">
+      <app-logo [size]="30" [showWordmark]="!collapsed()" />
+    </a>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Main navigation">
+    <!-- track expressions stay simple: Angular 18 emits invalid code for a
+         track that uses ?? or ?. -->
+    @for (section of sections(); track $index) {
+      <div class="sidebar__section">
+        @if (section.label && !collapsed()) {
+          <h2 class="sidebar__section-label">{{ section.label }}</h2>
+        }
+        @if (section.label && collapsed()) {
+          <hr class="sidebar__section-rule" />
+        }
+
+        <ul class="sidebar__list">
+          @for (item of section.items; track item.label) {
+            <li>
+              @if (item.comingSoon) {
+                <!-- Inert: the screen does not exist yet, so a link here would
+                     silently bounce the user back to the dashboard. -->
+                <span
+                  class="sidebar__item sidebar__item--soon"
+                  [matTooltip]="collapsed() ? item.label + ' — coming soon' : 'Coming soon'"
+                  matTooltipPosition="right"
+                >
+                  <mat-icon class="sidebar__icon">{{ item.icon }}</mat-icon>
+                  @if (!collapsed()) {
+                    <span class="sidebar__label">{{ item.label }}</span>
+                    <span class="sidebar__soon-dot" aria-hidden="true"></span>
+                  }
+                </span>
+              } @else {
+                <a
+                  class="sidebar__item"
+                  [routerLink]="item.route"
+                  routerLinkActive="sidebar__item--active"
+                  [matTooltip]="collapsed() ? item.label : ''"
+                  matTooltipPosition="right"
+                >
+                  <mat-icon class="sidebar__icon">{{ item.icon }}</mat-icon>
+                  @if (!collapsed()) {
+                    <span class="sidebar__label">{{ item.label }}</span>
+                  }
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar__footer">
+    <button
+      type="button"
+      class="sidebar__collapse"
+      (click)="toggleCollapsed.emit()"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [attr.aria-expanded]="!collapsed()"
+    >
+      <mat-icon class="sidebar__icon">
+        {{ collapsed() ? 'chevron_right' : 'chevron_left' }}
+      </mat-icon>
+      @if (!collapsed()) {
+        <span class="sidebar__label">Collapse</span>
+      }
+    </button>
+  </div>
+
+</aside>

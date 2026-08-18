@@ -1,0 +1,202 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Brand panel
+// A single deep brand surface with a faint grid — restrained rather than a
+// gradient wash, so it reads as an operations tool.
+// -----------------------------------------------------------------------------
+.login__brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+
+  padding: var(--dms-space-16) var(--dms-space-12);
+  background-color: var(--dms-brand-800);
+
+  @media (max-width: 1000px) {
+    display: none;
+  }
+}
+
+.login__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+
+  // Fades the grid out toward the bottom-right so it never competes with text.
+  mask-image: radial-gradient(120% 100% at 15% 20%, #000 35%, transparent 78%);
+}
+
+.login__brand-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+
+  // The brand panel is always dark, so its text tokens are pinned rather than
+  // inherited — this surface does not flip with the theme.
+  --dms-text-primary: #ffffff;
+  --dms-text-tertiary: rgba(255, 255, 255, 0.55);
+}
+
+.login__headline {
+  margin-top: var(--dms-space-10);
+  font-size: 2.25rem;
+  font-weight: var(--dms-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.login__blurb {
+  margin-top: var(--dms-space-4);
+  font-size: var(--dms-text-lg);
+  line-height: var(--dms-leading-relaxed);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.login__points {
+  list-style: none;
+  margin: var(--dms-space-10) 0 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--dms-space-3);
+
+    font-size: var(--dms-text-md);
+    color: rgba(255, 255, 255, 0.8);
+
+    + li {
+      margin-top: var(--dms-space-4);
+    }
+  }
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--dms-brand-300);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Form panel
+// -----------------------------------------------------------------------------
+.login__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--dms-space-8) var(--dms-space-6);
+  background-color: var(--dms-surface);
+}
+
+.login__card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.login__mobile-logo {
+  margin-bottom: var(--dms-space-8);
+
+  @media (min-width: 1001px) {
+    display: none;
+  }
+}
+
+.login__header {
+  margin-bottom: var(--dms-space-8);
+}
+
+.login__title {
+  font-size: var(--dms-text-2xl);
+  font-weight: var(--dms-weight-semibold);
+  color: var(--dms-text-primary);
+}
+
+.login__subtitle {
+  margin-top: var(--dms-space-1);
+  font-size: var(--dms-text-md);
+  color: var(--dms-text-secondary);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-2);
+}
+
+.login__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+
+  padding: var(--dms-space-3);
+  margin-bottom: var(--dms-space-2);
+  border: 1px solid var(--dms-error-border);
+  border-radius: var(--dms-radius-md);
+
+  background-color: var(--dms-error-bg);
+  color: var(--dms-error);
+  font-size: var(--dms-text-sm);
+
+  animation: login-error-in var(--dms-duration-base) var(--dms-ease-out);
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+@keyframes login-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dms-space-2);
+
+  height: 42px;
+  margin-top: var(--dms-space-2);
+  font-size: var(--dms-text-md);
+  font-weight: var(--dms-weight-medium);
+}
+
+.login__footnote {
+  margin-top: var(--dms-space-8);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-tertiary);
+  text-align: center;
+}

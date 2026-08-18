@@ -1,0 +1,147 @@
+.filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__search {
+  flex: 1 1 300px;
+  max-width: 380px;
+}
+
+.filters__select {
+  flex: 0 0 190px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background-color: var(--dms-surface-hover);
+  }
+
+  // Qualified by element, not left as a bare class.
+  //
+  // Angular's emulated encapsulation appends an attribute to every compound
+  // selector, so `.dms-table .numeric` and `.dms-table thead th` both reach four
+  // in the class/attribute column and the element count breaks the tie — the
+  // element rule wins and the utility silently does nothing. In unencapsulated
+  // CSS the class would have won, which is exactly why this looked correct.
+  thead th.numeric,
+  tbody td.numeric,
+  tfoot td.numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+}
+
+// Kept visually subordinate so the figure is what the eye lands on when scanning
+// a column of quantities.
+.unit {
+  margin-left: var(--dms-space-1);
+  font-size: var(--dms-text-2xs);
+  color: var(--dms-text-tertiary);
+}
+
+// -----------------------------------------------------------------------------
+// The two figures that carry the report.
+//
+// Only one of them is coloured. Marking both the balance and the shortfall as
+// urgent would leave nothing for the eye to prioritise, and being out of stock
+// is the sharper fact — a shortfall of two on a level of ten is routine.
+// -----------------------------------------------------------------------------
+.out-of-stock {
+  color: var(--dms-error);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.shortfall {
+  font-weight: var(--dms-weight-medium);
+}
+
+mat-paginator {
+  margin-top: var(--dms-space-3);
+  background: transparent;
+}
+
+// -----------------------------------------------------------------------------
+// Sortable column header. A button rather than a click handler on the <th> so it
+// is reachable by keyboard and announced as an interactive control.
+// -----------------------------------------------------------------------------
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+
+  &:hover { color: var(--dms-text-primary); }
+
+  .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    opacity: 0.4;
+  }
+}
+
+// A numeric column's header sits right, so its control has to follow.
+.numeric .sort {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.sort--active {
+  color: var(--dms-primary);
+
+  .mat-icon { opacity: 1; }
+}

@@ -1,0 +1,149 @@
+<div class="dms-page">
+
+  @if (loading()) {
+    <div class="detail__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading user</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load this user" [message]="error()!">
+      <button mat-stroked-button routerLink="/admin/users">Back to users</button>
+    </app-empty-state>
+  } @else if (user()) {
+
+    <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+         nested block rather than on the @else if above. -->
+    @if (user(); as person) {
+
+    <header class="dms-page-header detail__header">
+      <div class="detail__identity">
+        <button mat-icon-button class="detail__back" (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div>
+          <div class="detail__title-row">
+            <h1 class="dms-page-title">{{ person.userName }}</h1>
+            <app-status-badge
+              [label]="person.isActive ? 'Active' : 'Deactivated'"
+              [tone]="person.isActive ? 'success' : 'neutral'"
+            />
+            @if (isSelf()) {
+              <span class="detail__you">You</span>
+            }
+          </div>
+          <p class="dms-page-subtitle">
+            {{ person.email }} · added {{ person.createdAt | date: 'd MMM y' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="detail__actions">
+        <button mat-stroked-button [disabled]="busy()" (click)="resetPassword()">
+          <mat-icon>password</mat-icon>
+          Reset password
+        </button>
+
+        @if (person.isActive) {
+          <!-- Wrapped because a disabled button swallows the events a tooltip
+               needs, and the reason is the whole point of showing it. -->
+          <span [matTooltip]="deactivateBlockedReason() ?? ''">
+            <button
+              mat-stroked-button
+              [disabled]="busy() || deactivateBlockedReason() !== null"
+              (click)="deactivate()"
+            >
+              <mat-icon>block</mat-icon>
+              Deactivate
+            </button>
+          </span>
+        } @else {
+          <button mat-flat-button color="primary" [disabled]="busy()" (click)="activate()">
+            <mat-icon>check</mat-icon>
+            Activate
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (!person.isActive) {
+      <p class="detail__notice">
+        <mat-icon>info</mat-icon>
+        <span>
+          This account cannot sign in. Its roles are kept, so activating it restores
+          access exactly as it was.
+        </span>
+      </p>
+    }
+
+    <section class="dms-surface detail__panel">
+      <header class="detail__panel-header">
+        <div>
+          <h2 class="detail__panel-title">Roles</h2>
+          <p class="detail__panel-note">What this account may do, and where.</p>
+        </div>
+
+        <button mat-flat-button color="primary" [disabled]="busy()" (click)="grantRole()">
+          <mat-icon>add</mat-icon>
+          Grant role
+        </button>
+      </header>
+
+      @if (person.assignments.length === 0) {
+        <app-empty-state
+          icon="report_problem"
+          title="No roles"
+          message="This account holds no role, so it cannot sign in. Grant one to restore access."
+        />
+      } @else {
+        <ul class="grants">
+          @for (assignment of person.assignments; track assignment.id) {
+            <li class="grant">
+              <div class="grant__body">
+                <span class="grant__role">{{ assignment.roleName }}</span>
+                @if (scopeLabel(assignment); as scope) {
+                  <span class="grant__scope">
+                    <mat-icon>place</mat-icon>
+                    {{ scope }}
+                  </span>
+                } @else {
+                  <span class="grant__scope grant__scope--global">
+                    <mat-icon>public</mat-icon>
+                    Whole organisation
+                  </span>
+                }
+              </div>
+
+              @if (canWithdraw(assignment)) {
+                <button
+                  mat-icon-button
+                  class="grant__remove"
+                  [disabled]="busy()"
+                  (click)="withdrawRole(assignment)"
+                  [attr.aria-label]="'Withdraw ' + assignment.roleName"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              } @else {
+                <span [matTooltip]="withdrawBlockedReason(assignment)">
+                  <button
+                    mat-icon-button
+                    class="grant__remove"
+                    disabled
+                    [attr.aria-label]="'Cannot withdraw ' + assignment.roleName"
+                  >
+                    <mat-icon>lock</mat-icon>
+                  </button>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    }
+
+  }
+
+</div>

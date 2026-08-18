@@ -1,0 +1,14 @@
+// =============================================================================
+// DMS global stylesheet
+// -----------------------------------------------------------------------------
+// Order matters:
+//   tokens     — custom properties everything else reads
+//   material   — Material theme, emitted before our overrides can win
+//   base       — element defaults and the reset
+//   components — shared classes built on the tokens
+// =============================================================================
+
+@use 'styles/tokens';
+@use 'styles/material';
+@use 'styles/base';
+@use 'styles/components';

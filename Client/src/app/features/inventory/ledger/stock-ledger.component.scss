@@ -1,0 +1,38 @@
+@use '../../procurement/procurement-table.scss';
+
+.line__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// The signed change is the column the eye goes to, so it carries direction in
+// colour as well as sign — an outward movement is recognisable without reading
+// the number.
+.change {
+  font-weight: var(--dms-weight-semibold);
+}
+
+.change[data-tone='success'] { color: var(--dms-success); }
+.change[data-tone='error']   { color: var(--dms-error); }
+.change[data-tone='neutral'] { color: var(--dms-text-secondary); }
+
+// Truncated rather than wrapped: a long issue reason must not push the numeric
+// columns out of alignment. The full text is on the tooltip.
+.reason {
+  display: block;
+  margin-top: 4px;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+  cursor: help;
+}

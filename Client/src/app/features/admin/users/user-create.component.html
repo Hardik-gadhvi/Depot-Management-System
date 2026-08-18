@@ -1,0 +1,100 @@
+<div class="dms-page create">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Add user</h1>
+      <p class="dms-page-subtitle">
+        An account needs a role from the start — without one it cannot sign in.
+      </p>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    <section class="dms-surface create__panel">
+      <header class="create__panel-header">
+        <h2 class="create__panel-title">Account</h2>
+      </header>
+
+      <div class="create__panel-body">
+        <div class="create__row">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="userName" autocomplete="off" />
+            @if (form.controls.userName.touched && form.controls.userName.invalid) {
+              <mat-error>Enter the person's name.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" autocomplete="off" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <mat-error>Enter a valid email address. It is what they sign in with.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="create__password">
+          <mat-label>Temporary password</mat-label>
+          <input
+            matInput
+            [type]="passwordVisible() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          >
+            <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <mat-error>
+              At least {{ minimumPasswordLength }} characters, with an uppercase letter,
+              a lowercase letter and a digit.
+            </mat-error>
+          } @else {
+            <mat-hint>
+              At least {{ minimumPasswordLength }} characters, with an uppercase letter,
+              a lowercase letter and a digit.
+            </mat-hint>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="dms-surface create__panel">
+      <header class="create__panel-header">
+        <h2 class="create__panel-title">Role</h2>
+      </header>
+
+      <div class="create__panel-body">
+        <app-role-scope-fields
+          [form]="form.controls.assignment"
+          [roles]="roles()"
+          [divisions]="divisions()"
+          [depots]="depots()"
+        />
+      </div>
+    </section>
+
+    <div class="create__footer">
+      <button mat-button type="button" routerLink="/admin/users">Cancel</button>
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="saving() || loading()"
+      >
+        Create user
+      </button>
+    </div>
+
+  </form>
+
+</div>

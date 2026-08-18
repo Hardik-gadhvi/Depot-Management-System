@@ -1,0 +1,129 @@
+:host {
+  display: inline-flex;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  min-width: 0;
+}
+
+.logo__mark {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.logo__frame {
+  fill: var(--dms-primary);
+  stroke: var(--dms-primary);
+  stroke-width: 2.5;
+}
+
+.logo__bar {
+  fill: var(--dms-text-on-brand);
+  // Bars grow from the shared baseline at y = 24.
+  transform-origin: center 24px;
+}
+
+.logo__wordmark {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.logo__name {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--dms-text-primary);
+}
+
+.logo__tagline {
+  font-size: var(--dms-text-2xs);
+  font-weight: var(--dms-weight-medium);
+  letter-spacing: var(--dms-tracking-wide);
+  text-transform: uppercase;
+  color: var(--dms-text-tertiary);
+  white-space: nowrap;
+}
+
+// -----------------------------------------------------------------------------
+// Entry animation
+// The frame draws itself, the bars rise in sequence, the wordmark fades up.
+// Total ~900ms, which is long enough to register and short enough not to gate
+// the user from the application.
+// -----------------------------------------------------------------------------
+.logo--animated {
+  .logo__frame {
+    fill: transparent;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    animation:
+      logo-draw 620ms var(--dms-ease-out) forwards,
+      logo-fill 300ms var(--dms-ease) 520ms forwards;
+  }
+
+  .logo__bar {
+    transform: scaleY(0);
+    animation: logo-bar-rise 420ms var(--dms-ease-out) forwards;
+  }
+
+  .logo__bar--1 { animation-delay: 480ms; }
+  .logo__bar--2 { animation-delay: 560ms; }
+  .logo__bar--3 { animation-delay: 640ms; }
+
+  .logo__wordmark {
+    opacity: 0;
+    animation: logo-wordmark-in 480ms var(--dms-ease-out) 620ms forwards;
+  }
+}
+
+@keyframes logo-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes logo-fill {
+  to {
+    fill: var(--dms-primary);
+  }
+}
+
+@keyframes logo-bar-rise {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes logo-wordmark-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// The global reduced-motion rule collapses the durations, which would leave the
+// frame unfilled and the bars flat. Restore the end state explicitly.
+@media (prefers-reduced-motion: reduce) {
+  .logo--animated {
+    .logo__frame {
+      fill: var(--dms-primary);
+      stroke-dashoffset: 0;
+    }
+
+    .logo__bar {
+      transform: scaleY(1);
+    }
+
+    .logo__wordmark {
+      opacity: 1;
+    }
+  }
+}

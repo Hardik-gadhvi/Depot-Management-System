@@ -1,0 +1,155 @@
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-5);
+  flex-wrap: wrap;
+}
+
+.filters__date {
+  flex: 0 0 170px;
+}
+
+.filters__select {
+  flex: 0 0 200px;
+}
+
+// -----------------------------------------------------------------------------
+// Headline figures
+// -----------------------------------------------------------------------------
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-5);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-2);
+
+  padding: var(--dms-space-4) var(--dms-space-5);
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-lg);
+}
+
+.metric__label {
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-medium);
+  color: var(--dms-text-secondary);
+}
+
+.metric__value {
+  font-size: var(--dms-text-2xl);
+  font-weight: var(--dms-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+// -----------------------------------------------------------------------------
+// Panels — the status breakdown is a narrow rail beside the per-depot table,
+// which is the one that grows with the organisation.
+// -----------------------------------------------------------------------------
+.panels {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  gap: var(--dms-space-4);
+  align-items: start;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel__header {
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.panel__title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.panel__table {
+  border: 0;
+  border-radius: 0;
+}
+
+.statuses {
+  list-style: none;
+  margin: 0;
+  padding: var(--dms-space-2) 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-3);
+  padding: var(--dms-space-2) var(--dms-space-5);
+}
+
+.status__count {
+  font-size: var(--dms-text-sm);
+  font-weight: var(--dms-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+// A zero is shown, not hidden — but it is not competing with the figures that
+// actually carry something.
+.status__count--nil {
+  color: var(--dms-text-tertiary);
+  font-weight: var(--dms-weight-regular);
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    padding: var(--dms-space-3) var(--dms-space-5);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-5);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Qualified by element, not left as a bare class.
+  //
+  // Angular's emulated encapsulation appends an attribute to every compound
+  // selector, so `.dms-table .numeric` and `.dms-table thead th` both reach four
+  // in the class/attribute column and the element count breaks the tie — the
+  // element rule wins and the utility silently does nothing. In unencapsulated
+  // CSS the class would have won, which is exactly why this looked correct.
+  thead th.numeric,
+  tbody td.numeric,
+  tfoot td.numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.depot {
+  font-weight: var(--dms-weight-medium);
+}

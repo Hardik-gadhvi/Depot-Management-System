@@ -1,0 +1,96 @@
+<div class="dms-page create">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">New purchase request</h1>
+      <p class="dms-page-subtitle">
+        Choose a depot and list the parts you need.
+      </p>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    <section class="dms-surface create__panel">
+      <div class="create__panel-body">
+        <mat-form-field appearance="outline" class="create__depot">
+          <mat-label>Depot</mat-label>
+          <mat-select formControlName="depotId">
+            @for (depot of depots(); track depot.id) {
+              <mat-option [value]="depot.id">{{ depot.name }} ({{ depot.code }})</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.depotId.touched && form.controls.depotId.invalid) {
+            <mat-error>Select the depot raising this request.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="dms-surface create__panel">
+      <header class="create__panel-header">
+        <h2 class="create__panel-title">Parts</h2>
+        <button mat-stroked-button type="button" (click)="addLine()">
+          <mat-icon>add</mat-icon>
+          Add line
+        </button>
+      </header>
+
+      <div class="create__lines" formArrayName="items">
+        @for (line of items.controls; track $index; let i = $index) {
+          <div class="create__line" [formGroupName]="i">
+            <mat-form-field appearance="outline" class="create__part">
+              <mat-label>Part</mat-label>
+              <mat-select formControlName="partId">
+                @for (part of parts(); track part.id) {
+                  <mat-option
+                    [value]="part.id"
+                    [disabled]="isPartTaken(part.id, i)"
+                  >
+                    {{ part.partCode }} — {{ part.partName }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="create__qty">
+              <mat-label>Quantity</mat-label>
+              <input matInput type="number" min="0.01" step="any" formControlName="quantity" />
+            </mat-form-field>
+
+            <button
+              mat-icon-button
+              type="button"
+              class="create__remove"
+              [disabled]="items.length === 1"
+              (click)="removeLine(i)"
+              [attr.aria-label]="'Remove line ' + (i + 1)"
+            >
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="create__footer">
+      <mat-checkbox formControlName="submitImmediately">
+        Submit for approval straight away
+      </mat-checkbox>
+
+      <div class="create__footer-actions">
+        <button mat-button type="button" routerLink="/procurement/requests">Cancel</button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="saving() || loading()"
+        >
+          {{ form.controls.submitImmediately.value ? 'Create and submit' : 'Save as draft' }}
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</div>

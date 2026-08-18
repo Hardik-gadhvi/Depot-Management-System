@@ -1,0 +1,68 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Depots</h1>
+      <p class="dms-page-subtitle">
+        Where stock is held. A depot code only has to be unique within its division.
+      </p>
+    </div>
+
+    @if (canCreate()) {
+      <button mat-flat-button color="primary" [disabled]="busy()" (click)="addDepot()">
+        <mat-icon>add</mat-icon>
+        Add depot
+      </button>
+    }
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Division</mat-label>
+      <mat-select [value]="selectedDivisionId()" (valueChange)="onDivisionChange($event)">
+        <mat-option [value]="''">All divisions</mat-option>
+        @for (division of divisions(); track division.id) {
+          <mat-option [value]="division.id">{{ division.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="dms-table-container org-table-container">
+    @if (loading()) {
+      <app-table-skeleton [rows]="6" [columns]="3" />
+    } @else if (error()) {
+      <app-empty-state icon="error_outline" title="Could not load depots" [message]="error()!" />
+    } @else if (visibleDepots().length === 0) {
+      <app-empty-state
+        icon="warehouse"
+        title="No depots"
+        [message]="
+          selectedDivisionId()
+            ? 'This division has no depots yet.'
+            : 'No depots have been created yet.'
+        "
+      />
+    } @else {
+      <table class="dms-table">
+        <thead>
+          <tr>
+            <th scope="col">Code</th>
+            <th scope="col">Name</th>
+            <th scope="col">Division</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (depot of visibleDepots(); track depot.id) {
+            <tr class="org-row--static">
+              <td><span class="dms-doc-number">{{ depot.code }}</span></td>
+              <td>{{ depot.name }}</td>
+              <td class="muted">{{ divisionName(depot) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+</div>

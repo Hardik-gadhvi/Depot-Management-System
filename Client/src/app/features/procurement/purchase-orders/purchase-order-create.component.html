@@ -1,0 +1,132 @@
+<div class="dms-page create-po">
+
+  @if (loading()) {
+    <div class="create-po__loading">
+      <mat-spinner diameter="28" />
+      <span class="dms-visually-hidden">Loading purchase request</span>
+    </div>
+  } @else if (error()) {
+    <app-empty-state icon="error_outline" title="Could not start an order" [message]="error()!">
+      <button mat-stroked-button routerLink="/procurement/requests">Back to requests</button>
+    </app-empty-state>
+  } @else if (request()) {
+
+    @if (request(); as pr) {
+
+    <header class="dms-page-header">
+      <div class="create-po__identity">
+        <button mat-icon-button (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div>
+          <h1 class="dms-page-title">New purchase order</h1>
+          <p class="dms-page-subtitle">
+            Against <span class="dms-doc-number">{{ pr.requestNumber }}</span> · {{ pr.depotName }}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    @if (!isApproved()) {
+      <app-empty-state
+        icon="block"
+        title="This request is not approved"
+        [message]="'An order can only be raised against an approved request. This one is ' + pr.statusName + '.'"
+      >
+        <button mat-stroked-button [routerLink]="['/procurement/requests', pr.id]">
+          View the request
+        </button>
+      </app-empty-state>
+    } @else {
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+        <section class="dms-surface create-po__panel">
+          <header class="create-po__panel-header">
+            <h2 class="create-po__panel-title">Order lines</h2>
+            <span class="create-po__hint">Quantities carry over from the approved request</span>
+          </header>
+
+          <div class="dms-table-container create-po__table">
+            <table class="dms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col" class="numeric qty-col">Quantity</th>
+                  <th scope="col" class="numeric price-col">Unit price</th>
+                  <th scope="col" class="numeric gst-col">GST %</th>
+                  <th scope="col" class="numeric">Line total</th>
+                </tr>
+              </thead>
+              <tbody formArrayName="lines">
+                @for (item of pr.items; track item.id; let i = $index) {
+                  <tr [formGroupName]="i">
+                    <td>
+                      <span class="dms-doc-number">{{ item.partCode }}</span>
+                      <span class="line__name">{{ item.partName }} · {{ item.unit }}</span>
+                    </td>
+                    <td class="numeric qty-col">
+                      <mat-form-field appearance="outline" class="cell-input" subscriptSizing="dynamic">
+                        <input matInput type="number" min="0.01" step="any"
+                               formControlName="quantity"
+                               [attr.aria-label]="'Quantity for ' + item.partCode" />
+                      </mat-form-field>
+                    </td>
+                    <td class="numeric price-col">
+                      <mat-form-field appearance="outline" class="cell-input" subscriptSizing="dynamic">
+                        <input matInput type="number" min="0" step="any" placeholder="0.00"
+                               formControlName="unitPrice"
+                               [attr.aria-label]="'Unit price for ' + item.partCode" />
+                      </mat-form-field>
+                    </td>
+                    <td class="numeric gst-col">
+                      <mat-form-field appearance="outline" class="cell-input" subscriptSizing="dynamic">
+                        <input matInput type="number" min="0" max="100" step="any"
+                               formControlName="gstPercent"
+                               [attr.aria-label]="'GST percent for ' + item.partCode" />
+                      </mat-form-field>
+                    </td>
+                    <td class="numeric dms-numeric strong">{{ lineTotal(i) | number: '1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">Subtotal</td>
+                  <td class="numeric dms-numeric">{{ subTotal() | number: '1.2-2' }}</td>
+                </tr>
+                <tr>
+                  <td colspan="4">GST</td>
+                  <td class="numeric dms-numeric">{{ gstTotal() | number: '1.2-2' }}</td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="4">Total</td>
+                  <td class="numeric dms-numeric">{{ grandTotal() | number: '1.2-2' }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <div class="create-po__footer">
+          <button mat-button type="button" [routerLink]="['/procurement/requests', pr.id]">
+            Cancel
+          </button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving() || form.invalid">
+            @if (saving()) {
+              <mat-spinner diameter="18" />
+              <span>Raising…</span>
+            } @else {
+              <span>Raise purchase order</span>
+            }
+          </button>
+        </div>
+
+      </form>
+    }
+
+    }
+
+  }
+
+</div>

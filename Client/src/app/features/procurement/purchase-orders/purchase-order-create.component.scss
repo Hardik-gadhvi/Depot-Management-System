@@ -1,0 +1,85 @@
+@use '../procurement-table.scss';
+
+.create-po {
+  max-width: 1080px;
+}
+
+.create-po__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--dms-space-16);
+}
+
+.create-po__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-2);
+}
+
+.create-po__panel {
+  margin-bottom: var(--dms-space-4);
+}
+
+.create-po__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+  padding: var(--dms-space-4) var(--dms-space-5);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.create-po__panel-title {
+  font-size: var(--dms-text-lg);
+  font-weight: var(--dms-weight-semibold);
+}
+
+.create-po__hint {
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-tertiary);
+}
+
+.create-po__table {
+  border: 0;
+  border-radius: 0;
+}
+
+.line__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+// Fixed widths so the columns do not jump as figures are typed — a grid that
+// reflows while you enter prices is genuinely hard to work in.
+.qty-col   { width: 130px; }
+.price-col { width: 150px; }
+.gst-col   { width: 110px; }
+
+.cell-input {
+  width: 100%;
+
+  input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Editable rows are taller than read-only ones; the inputs need the room.
+.dms-table tbody td {
+  height: 60px;
+}
+
+.total-row td {
+  font-size: var(--dms-text-md);
+  border-top: 1px solid var(--dms-border-strong);
+}
+
+.create-po__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dms-space-2);
+}

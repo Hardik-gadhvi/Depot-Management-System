@@ -1,0 +1,175 @@
+.filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__search {
+  flex: 1 1 300px;
+  max-width: 380px;
+}
+
+.filters__select {
+  flex: 0 0 180px;
+}
+
+// -----------------------------------------------------------------------------
+// Table — a plain semantic <table> rather than mat-table, matching the other
+// list screens: lighter, screen-reader friendly by default, and far easier to
+// style to the design system than overriding MDC's internals.
+// -----------------------------------------------------------------------------
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+    &:hover {
+      background-color: var(--dms-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dms-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+    color: var(--dms-text-primary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+}
+
+.dms-table__actions {
+  width: 44px;
+  text-align: right;
+}
+
+.row-chevron {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+}
+
+.user-name {
+  font-weight: var(--dms-weight-medium);
+}
+
+// -----------------------------------------------------------------------------
+// Roles
+// Quiet chips rather than status badges: a role is an attribute of the account,
+// not a state it is in, and five loud pills per row would out-shout the status
+// column that does carry state.
+// -----------------------------------------------------------------------------
+.role-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--dms-space-1);
+}
+
+.role-chip {
+  padding: 2px var(--dms-space-2);
+  border: 1px solid var(--dms-border);
+  border-radius: var(--dms-radius-sm);
+
+  background-color: var(--dms-surface-sunken);
+  color: var(--dms-text-secondary);
+  font-size: var(--dms-text-xs);
+  white-space: nowrap;
+}
+
+// An account with no role cannot sign in. Stated in words, in the warning
+// colour, because a blank cell reads as "nothing to see here".
+.no-role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+
+  color: var(--dms-warning);
+  font-size: var(--dms-text-xs);
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+mat-paginator {
+  margin-top: var(--dms-space-3);
+  background: transparent;
+}
+
+// -----------------------------------------------------------------------------
+// Sortable column header. A button rather than a click handler on the <th> so it
+// is reachable by keyboard and announced as an interactive control.
+// -----------------------------------------------------------------------------
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+
+  &:hover { color: var(--dms-text-primary); }
+
+  .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    opacity: 0.4;
+  }
+}
+
+.sort--active {
+  color: var(--dms-primary);
+
+  .mat-icon { opacity: 1; }
+}

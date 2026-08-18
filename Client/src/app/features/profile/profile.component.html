@@ -1,0 +1,232 @@
+<div class="dms-page profile">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Your profile</h1>
+      <p class="dms-page-subtitle">
+        Your details, your sign-in credentials, and how the application behaves for you.
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load your profile" [message]="error()!" />
+  } @else if (!loading() && profile()) {
+
+    @if (profile(); as me) {
+
+    <section class="identity dms-surface">
+      <div class="identity__photo">
+        @if (photoUrl(); as url) {
+          <img class="identity__image" [src]="url" alt="" />
+        } @else {
+          <span class="identity__initials" aria-hidden="true">{{ initials() }}</span>
+        }
+      </div>
+
+      <div class="identity__body">
+        <h2 class="identity__name">{{ me.userName }}</h2>
+        <p class="identity__meta">{{ me.email }} · {{ roleSummary() }}</p>
+        <p class="identity__meta identity__meta--quiet">
+          Member since {{ me.createdAt | date: 'd MMM y' }}
+        </p>
+
+        <div class="identity__actions">
+          <!-- A styled label rather than a button: the file input is the real
+               control, and wrapping it keeps the native picker together with its
+               focus and keyboard behaviour. -->
+          <label class="identity__upload" [class.identity__upload--busy]="uploading()">
+            <input
+              type="file"
+              class="dms-visually-hidden"
+              [accept]="acceptedTypes"
+              [disabled]="uploading()"
+              (change)="onPhotoSelected($event)"
+            />
+            <mat-icon>photo_camera</mat-icon>
+            {{ uploading() ? 'Uploading…' : (me.hasPhoto ? 'Change photo' : 'Add photo') }}
+          </label>
+
+          @if (me.hasPhoto) {
+            <button mat-button type="button" (click)="removePhoto()">Remove</button>
+          }
+
+          <span class="identity__hint">JPEG, PNG or WebP · up to {{ maxPhotoMb }} MB</span>
+        </div>
+      </div>
+    </section>
+
+    <mat-tab-group class="profile__tabs" animationDuration="0ms" [selectedIndex]="selectedTab()">
+
+      <mat-tab label="Details">
+        <form class="panel" [formGroup]="details" (ngSubmit)="saveDetails()" novalidate>
+          <p class="panel__lead">Changing these needs nothing but the change itself.</p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="userName" autocomplete="name" />
+            @if (details.controls.userName.touched && details.controls.userName.invalid) {
+              <mat-error>Your name is required.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phoneNumber" autocomplete="tel" />
+            <mat-hint>Optional. Nothing in the system contacts you.</mat-hint>
+          </mat-form-field>
+
+          <div class="panel__actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingDetails()">
+              Save changes
+            </button>
+          </div>
+        </form>
+      </mat-tab>
+
+      <mat-tab label="Security">
+        <div class="panel">
+          <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" novalidate>
+            <h3 class="panel__title">Email</h3>
+            <p class="panel__lead">
+              This is what you sign in with. No confirmation message is sent — the
+              system has no mail transport — so your password stands in for it.
+            </p>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="newEmail" autocomplete="email" />
+              @if (emailForm.controls.newEmail.touched && emailForm.controls.newEmail.invalid) {
+                <mat-error>Enter a valid email address.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Current password</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+              />
+            </mat-form-field>
+
+            <div class="panel__actions">
+              <button mat-stroked-button type="submit" [disabled]="savingEmail()">
+                Change email
+              </button>
+            </div>
+          </form>
+
+          <hr class="panel__rule" />
+
+          <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+            <h3 class="panel__title">Password</h3>
+            <p class="panel__lead">
+              Changing it ends every session, this one included — you will sign in
+              again with the new password.
+            </p>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Current password</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+              />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>New password</mat-label>
+              <input
+                matInput
+                [type]="passwordVisible() ? 'text' : 'password'"
+                formControlName="newPassword"
+                autocomplete="new-password"
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="togglePassword()"
+                [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              >
+                <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+
+              @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+                <mat-error>
+                  At least {{ minimumPasswordLength }} characters, with an uppercase
+                  letter, a lowercase letter and a digit.
+                </mat-error>
+              } @else {
+                <mat-hint>
+                  At least {{ minimumPasswordLength }} characters, with an uppercase
+                  letter, a lowercase letter and a digit.
+                </mat-hint>
+              }
+            </mat-form-field>
+
+            <div class="panel__actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="savingPassword()">
+                Change password
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Preferences">
+        <form class="panel" [formGroup]="preferencesForm" (ngSubmit)="savePreferences()" novalidate>
+          <p class="panel__lead">
+            These follow you rather than the browser, so they are the same on any
+            machine you sign in from.
+          </p>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Theme</mat-label>
+            <mat-select formControlName="theme">
+              @for (option of themes; track option.value) {
+                <mat-option [value]="option.value">
+                  {{ option.label }} — {{ option.hint }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Default depot</mat-label>
+            <mat-select formControlName="defaultDepotId">
+              <mat-option [value]="''">No default</mat-option>
+              @for (depot of depots(); track depot.id) {
+                <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Pre-selects depot filters. It never narrows what you can see.</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Rows per page</mat-label>
+            <mat-select formControlName="defaultPageSize">
+              @for (size of pageSizes; track size) {
+                <mat-option [value]="size">{{ size }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="panel__actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingPreferences()">
+              Save preferences
+            </button>
+          </div>
+        </form>
+      </mat-tab>
+
+    </mat-tab-group>
+
+    }
+
+  }
+
+</div>

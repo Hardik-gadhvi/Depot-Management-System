@@ -1,0 +1,151 @@
+<div class="dms-page">
+
+  <header class="dms-page-header">
+    <div>
+      <h1 class="dms-page-title">Procurement report</h1>
+      <p class="dms-page-subtitle">
+        Requests raised, orders placed and goods received over a period. Each
+        document is dated by what matters for it — a receipt by the day the goods
+        arrived, not the day the record was written.
+      </p>
+    </div>
+
+    <button
+      mat-stroked-button
+      [disabled]="exporting() || loading()"
+      (click)="exportCsv()"
+      matTooltip="Exports the per-depot table"
+    >
+      <mat-icon>download</mat-icon>
+      {{ exporting() ? 'Preparing…' : 'Export CSV' }}
+    </button>
+  </header>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filters__date">
+      <mat-label>From</mat-label>
+      <input matInput type="date" [formControl]="fromDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__date">
+      <mat-label>To</mat-label>
+      <input matInput type="date" [formControl]="toDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filters__select">
+      <mat-label>Depot</mat-label>
+      <mat-select [value]="depotId" (valueChange)="onDepotChange($event)">
+        <mat-option [value]="''">All depots</mat-option>
+        @for (depot of depots(); track depot.id) {
+          <mat-option [value]="depot.id">{{ depot.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" [disabled]="loading()" (click)="apply()">
+      Apply
+    </button>
+  </div>
+
+  @if (error()) {
+    <app-empty-state icon="error_outline" title="Could not load the report" [message]="error()!" />
+  } @else if (report()) {
+
+    <!-- `as` is only permitted on a primary @if, so the alias is bound in a
+         nested block rather than on the @else if above. -->
+    @if (report(); as summary) {
+
+    <div class="metrics">
+      <article class="metric">
+        <span class="metric__label">Requests raised</span>
+        <span class="metric__value">{{ summary.requests | number }}</span>
+      </article>
+
+      <article class="metric">
+        <span class="metric__label">Orders placed</span>
+        <span class="metric__value">{{ summary.orders | number }}</span>
+      </article>
+
+      <article class="metric">
+        <span class="metric__label">Ordered value</span>
+        <span class="metric__value">{{ summary.orderValue | number: '1.2-2' }}</span>
+      </article>
+
+      <article class="metric">
+        <span class="metric__label">Receipts</span>
+        <span class="metric__value">{{ summary.receipts | number }}</span>
+      </article>
+    </div>
+
+    @if (isEmpty()) {
+      <app-empty-state
+        icon="event_busy"
+        title="Nothing happened in this period"
+        message="No requests, orders or receipts fall inside these dates. Try widening the range."
+      />
+    } @else {
+
+      <div class="panels">
+
+        <section class="dms-surface panel">
+          <header class="panel__header">
+            <h2 class="panel__title">Requests by status</h2>
+          </header>
+
+          <ul class="statuses">
+            @for (status of summary.requestsByStatus; track status.statusId) {
+              <li class="status">
+                <span class="dms-badge" [class]="'dms-badge--' + statusTone(status.statusId)">
+                  {{ status.statusName }}
+                </span>
+                <!-- Every status is listed, including the empty ones. A missing
+                     row reads as "none" only to someone who knew it could be
+                     missing. -->
+                <span class="status__count" [class.status__count--nil]="status.count === 0">
+                  {{ status.count | number }}
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="dms-surface panel">
+          <header class="panel__header">
+            <h2 class="panel__title">By depot</h2>
+          </header>
+
+          <div class="dms-table-container panel__table">
+            <table class="dms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Depot</th>
+                  <th scope="col" class="numeric">Requests</th>
+                  <th scope="col" class="numeric">Orders</th>
+                  <th scope="col" class="numeric">Value</th>
+                  <th scope="col" class="numeric">Receipts</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of summary.byDepot; track row.depotId) {
+                  <tr>
+                    <td class="depot">{{ row.depotName }}</td>
+                    <td class="numeric dms-numeric">{{ row.requests | number }}</td>
+                    <td class="numeric dms-numeric">{{ row.orders | number }}</td>
+                    <td class="numeric dms-numeric">{{ row.orderValue | number: '1.2-2' }}</td>
+                    <td class="numeric dms-numeric">{{ row.receipts | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    }
+
+    }
+
+  }
+
+</div>

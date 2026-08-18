@@ -1,0 +1,133 @@
+// Shared table and filter styling for the procurement list and detail screens.
+// Kept in one file rather than duplicated per component so the grids stay
+// visually identical — a table that shifts by a pixel between screens is the
+// kind of thing that reads as unfinished.
+
+.filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-4);
+  flex-wrap: wrap;
+}
+
+.filters__search {
+  flex: 1 1 300px;
+  max-width: 400px;
+}
+
+.filters__select {
+  flex: 0 0 200px;
+}
+
+.dms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    padding: var(--dms-space-3) var(--dms-space-4);
+    text-align: left;
+    white-space: nowrap;
+
+    background-color: var(--dms-surface-sunken);
+    border-bottom: 1px solid var(--dms-border);
+
+    color: var(--dms-text-secondary);
+    font-size: var(--dms-text-2xs);
+    font-weight: var(--dms-weight-semibold);
+    letter-spacing: var(--dms-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    transition: background-color var(--dms-duration-fast) var(--dms-ease);
+
+    &:hover {
+      background-color: var(--dms-surface-hover);
+    }
+
+    &[tabindex]:focus-visible {
+      outline: 2px solid var(--dms-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  // Only rows that navigate get the pointer.
+  tbody tr[tabindex] {
+    cursor: pointer;
+  }
+
+  tbody td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    height: 44px;
+    border-bottom: 1px solid var(--dms-divider);
+    color: var(--dms-text-primary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tfoot td {
+    padding: var(--dms-space-3) var(--dms-space-4);
+    background-color: var(--dms-surface-sunken);
+    font-weight: var(--dms-weight-semibold);
+    border-top: 1px solid var(--dms-border);
+  }
+
+  // Money and quantities are right-aligned with tabular figures so digits line
+  // up column-to-column — the whole reason the design system uses Inter.
+  // Qualified by element, not left as a bare class.
+  //
+  // Angular's emulated encapsulation appends an attribute to every compound
+  // selector, so `.dms-table .numeric` and `.dms-table thead th` both reach four
+  // in the class/attribute column and the element count breaks the tie — the
+  // element rule wins and the utility silently does nothing. In unencapsulated
+  // CSS the class would have won, which is exactly why this looked correct.
+  thead th.numeric,
+  tbody td.numeric,
+  tfoot td.numeric {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Qualified for the same reason as .numeric: a bare class loses the specificity
+  // tie to `tbody td` once encapsulation attributes are added, so muted cells
+  // were rendering at full strength.
+  tbody td.muted,
+  tbody td .muted {
+    color: var(--dms-text-secondary);
+  }
+
+  .strong {
+    font-weight: var(--dms-weight-semibold);
+  }
+}
+
+.dms-table__actions {
+  width: 44px;
+  text-align: right;
+}
+
+.row-chevron {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--dms-text-tertiary);
+}
+
+.unit {
+  margin-left: var(--dms-space-1);
+  font-size: var(--dms-text-2xs);
+  color: var(--dms-text-tertiary);
+}
+
+mat-paginator {
+  margin-top: var(--dms-space-3);
+  background: transparent;
+}
